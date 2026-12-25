@@ -13,7 +13,7 @@ const newReference = () =>
 
 const hasErrors = (errors) => Object.keys(errors).length > 0;
 
-export function createApp({ db, catalog, buildDir, limitRequests = true }) {
+export function createApp({ store, catalog, buildDir, limitRequests = true }) {
   const app = express();
   app.disable('x-powered-by');
   // Set TRUST_PROXY=1 when hosting behind one reverse proxy, so rate limits
@@ -38,75 +38,65 @@ export function createApp({ db, catalog, buildDir, limitRequests = true }) {
     next();
   });
 
-  api.get('/me', (req, res) => res.json({ user: currentUser(db, req) }));
+  api.get('/me', async (req, res) => res.json({ user: await currentUser(store, req) }));
 
   api.post('/signup', authLimit, async (req, res) => {
     const { errors, value } = validateSignup(req.body);
     if (hasErrors(errors)) return res.status(400).json({ errors });
     const passwordHash = await hashPassword(value.password);
-    const result = db.prepare(
-      'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING'
-    ).run(value.name, value.email, passwordHash);
-    if (!result.changes) {
+    const user = await store.createUser({ name: value.name, email: value.email, passwordHash });
+    if (!user) {
       return res.status(409).json({ errors: { email: 'This email already has an account. Log in instead.' } });
     }
-    const id = Number(result.lastInsertRowid);
-    startSession(db, res, id);
-    res.status(201).json({ user: { id, name: value.name, email: value.email } });
+    await startSession(store, res, user);
+    res.status(201).json({ user });
   });
 
   api.post('/login', authLimit, async (req, res) => {
     const email = String(req.body.email ?? '').trim().toLowerCase();
     const password = String(req.body.password ?? '').slice(0, 200);
-    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
-    const matches = await checkPassword(password, user?.password_hash ?? DUMMY_HASH);
-    if (!user || !matches) {
+    const found = await store.findUserByEmail(email);
+    const matches = await checkPassword(password, found?.passwordHash ?? DUMMY_HASH);
+    if (!found || !matches) {
       return res.status(401).json({ message: 'That email and password don’t match an account.' });
     }
-    startSession(db, res, user.id);
-    res.json({ user: { id: user.id, name: user.name, email: user.email } });
+    const user = { id: found.id, name: found.name, email: found.email };
+    await startSession(store, res, user);
+    res.json({ user });
   });
 
-  api.post('/logout', (req, res) => {
-    endSession(db, req, res);
+  api.post('/logout', async (req, res) => {
+    await endSession(store, req, res);
     res.status(204).end();
   });
 
-  api.post('/orders', formLimit, (req, res) => {
+  api.post('/orders', formLimit, async (req, res) => {
     const { errors, value } = validateOrder(req.body, catalog);
     if (hasErrors(errors)) return res.status(400).json({ errors });
     const reference = newReference();
-    db.prepare('INSERT INTO orders (reference, user_id, customer, items, note, total) VALUES (?, ?, ?, ?, ?, ?)')
-      .run(reference, currentUser(db, req)?.id ?? null, JSON.stringify(value.customer), JSON.stringify(value.items), value.note, value.total);
+    const user = await currentUser(store, req);
+    await store.createOrder({ ...value, reference, userId: user?.id ?? null });
     res.status(201).json({ order: { reference, items: value.items, total: value.total } });
   });
 
-  api.get('/orders', (req, res) => {
-    const user = currentUser(db, req);
+  api.get('/orders', async (req, res) => {
+    const user = await currentUser(store, req);
     if (!user) return res.status(401).json({ message: 'Log in to see your orders.' });
-    const orders = db.prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC').all(user.id);
-    res.json({
-      orders: orders.map((order) => ({
-        reference: order.reference,
-        items: JSON.parse(order.items),
-        total: order.total,
-        createdAt: order.created_at.replace(' ', 'T') + 'Z',
-      })),
-    });
+    const orders = await store.listOrders(user.id);
+    res.json({ orders: orders.map(({ reference, items, total, createdAt }) => ({ reference, items, total, createdAt })) });
   });
 
-  api.post('/messages', formLimit, (req, res) => {
+  api.post('/messages', formLimit, async (req, res) => {
     const { errors, value } = validateMessage(req.body);
     if (hasErrors(errors)) return res.status(400).json({ errors });
-    db.prepare('INSERT INTO messages (name, email, topic, message) VALUES (?, ?, ?, ?)')
-      .run(value.name, value.email, value.topic, value.message);
+    await store.createMessage(value);
     res.status(201).json({ ok: true });
   });
 
-  api.post('/subscribers', formLimit, (req, res) => {
+  api.post('/subscribers', formLimit, async (req, res) => {
     const { errors, value } = validateEmail(req.body);
     if (hasErrors(errors)) return res.status(400).json({ errors });
-    db.prepare('INSERT INTO subscribers (email) VALUES (?) ON CONFLICT(email) DO NOTHING').run(value.email);
+    await store.addSubscriber(value.email);
     res.status(201).json({ ok: true });
   });
 

@@ -38,26 +38,19 @@ const readToken = (req) =>
 
 // The browser holds a random token; the database holds only its hash, so a
 // leaked database can't be used to sign in as anyone.
-export function startSession(db, res, userId) {
+export async function startSession(store, res, user) {
   const token = randomBytes(32).toString('hex');
-  db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(Date.now());
-  db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
-    .run(sha256(token), userId, Date.now() + THIRTY_DAYS);
+  await store.createSession(sha256(token), user, Date.now() + THIRTY_DAYS);
   res.cookie(COOKIE, token, { ...cookieOptions(), maxAge: THIRTY_DAYS });
 }
 
-export function endSession(db, req, res) {
+export async function endSession(store, req, res) {
   const token = readToken(req);
-  if (token) db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(sha256(token));
+  if (token) await store.deleteSession(sha256(token));
   res.clearCookie(COOKIE, cookieOptions());
 }
 
-export function currentUser(db, req) {
+export async function currentUser(store, req) {
   const token = readToken(req);
-  if (!token) return null;
-  return db.prepare(`
-    SELECT users.id, users.name, users.email
-    FROM sessions JOIN users ON users.id = sessions.user_id
-    WHERE sessions.token_hash = ? AND sessions.expires_at > ?
-  `).get(sha256(token), Date.now()) ?? null;
+  return token ? store.findSessionUser(sha256(token)) : null;
 }

@@ -1,6 +1,6 @@
 # crochet.designer
 
-An online shop for handmade crochet clothing. React frontend, Express backend, SQLite database.
+An online shop for handmade crochet clothing. React frontend, Express backend. Data lives in SQLite locally and in Vercel Blob on the live site.
 
 ## Run it
 
@@ -41,6 +41,12 @@ No emails are sent. This prints orders, messages and newsletter signups:
 ```bash
 npm run inbox --prefix backend
 ```
+
+That reads the local database. For the live site, open the Blob store under Storage in the Vercel project: every order and message is a readable JSON file. Or put the store's `BLOB_READ_WRITE_TOKEN` in your environment and run the same command.
+
+## Deploy
+
+The project is linked to Vercel: pushing to `main` updates the live site. `vercel.json` has the settings, `api/index.mjs` is the backend's entry point there, and `backend/src/blobStore.js` replaces `sqliteStore.js`.
 
 ## Change things
 
