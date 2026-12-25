@@ -30,6 +30,10 @@ function openDb(file) {
       total INTEGER NOT NULL,
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS order_status (
+      reference TEXT PRIMARY KEY REFERENCES orders(reference),
+      status TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS messages (
       id INTEGER PRIMARY KEY,
       name TEXT NOT NULL,
@@ -98,6 +102,14 @@ export function createSqliteStore(file) {
       return db.prepare('SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC').all(userId).map(toOrder);
     },
 
+    // Returns false if there is no such order.
+    async setOrderStatus(reference, status) {
+      if (!db.prepare('SELECT 1 FROM orders WHERE reference = ?').get(reference)) return false;
+      db.prepare('INSERT INTO order_status (reference, status) VALUES (?, ?) ON CONFLICT(reference) DO UPDATE SET status = excluded.status')
+        .run(reference, status);
+      return true;
+    },
+
     async createMessage({ name, email, topic, message }) {
       db.prepare('INSERT INTO messages (name, email, topic, message, created_at) VALUES (?, ?, ?, ?, ?)')
         .run(name, email, topic, message, now());
@@ -108,7 +120,11 @@ export function createSqliteStore(file) {
 
     async inbox() {
       return {
-        orders: db.prepare('SELECT * FROM orders ORDER BY id DESC').all().map(toOrder),
+        orders: db.prepare(`
+          SELECT orders.*, order_status.status
+          FROM orders LEFT JOIN order_status USING (reference)
+          ORDER BY orders.id DESC
+        `).all().map((row) => ({ ...toOrder(row), status: row.status ?? 'new' })),
         messages: db.prepare('SELECT name, email, topic, message, created_at AS createdAt FROM messages ORDER BY id DESC').all(),
         subscribers: db.prepare('SELECT email, created_at AS createdAt FROM subscribers ORDER BY created_at DESC').all(),
       };

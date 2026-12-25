@@ -12,8 +12,8 @@ const heading = (title, rows) => console.log(`\n${title} (${rows.length})\n${'-'
 console.log(live ? 'Reading the live site' : 'Reading the local database');
 
 heading('Orders', orders);
-for (const { reference, customer, items, note, total, createdAt } of orders) {
-  console.log(`${reference}  ₹${total}  ${createdAt}`);
+for (const { reference, customer, items, note, total, createdAt, status } of orders) {
+  console.log(`${reference}  ${status}  ₹${total}  ${createdAt}`);
   for (const item of items) console.log(`  ${item.quantity} x ${item.name} (${item.size}), ₹${item.price} each`);
   console.log(`  ${customer.name}, ${customer.phone}, ${customer.email}`);
   console.log(`  ${customer.address}, ${customer.city} ${customer.pincode}`);

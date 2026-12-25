@@ -30,11 +30,13 @@ const cookieOptions = () => ({
   path: '/',
 });
 
-const readToken = (req) =>
+export const readCookie = (req, wanted) =>
   (req.headers.cookie || '')
     .split(';')
     .map((part) => part.trim().split('='))
-    .find(([name]) => name === COOKIE)?.[1];
+    .find(([name]) => name === wanted)?.[1];
+
+const readToken = (req) => readCookie(req, COOKIE);
 
 // The browser holds a random token; the database holds only its hash, so a
 // leaked database can't be used to sign in as anyone.

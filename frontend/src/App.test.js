@@ -88,3 +88,31 @@ test('a damaged saved cart is ignored', async () => {
   await open('/cart');
   expect(screen.getByRole('heading', { name: 'Your cart is empty' })).toBeInTheDocument();
 });
+
+test('the admin page asks for a password, then lists orders and saves a new status', async () => {
+  const order = {
+    reference: 'CD-ADMIN', status: 'new', total: 999, note: 'Gift wrap', createdAt: '2026-01-02T10:00:00.000Z',
+    items: [{ id: 1, name: 'Mikasa Scarf', size: 'One size', quantity: 1, price: 999 }],
+    customer: { name: 'Asha', email: 'a@example.com', phone: '98765 43210', address: '1 Test St', city: 'Pune', pincode: '411001' },
+  };
+  let loggedIn = false;
+  global.fetch = async (url, options) => {
+    if (options) requests.push([url, JSON.parse(options.body)]);
+    if (url === '/api/admin/login') { loggedIn = true; return respond(200, { ok: true }); }
+    if (url === '/api/admin/inbox') {
+      return loggedIn ? respond(200, { orders: [order], messages: [], subscribers: [] }) : respond(401, { message: 'Log in' });
+    }
+    if (url.endsWith('/status')) return respond(200, { status: 'shipped' });
+    return respond(200, { user: null });
+  };
+  await open('/admin');
+  userEvent.type(await screen.findByLabelText('Password'), 'a long password');
+  userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Log in' }));
+  expect(await screen.findByText('Gift wrap')).toBeInTheDocument();
+
+  userEvent.selectOptions(screen.getByLabelText('Status'), 'shipped');
+  expect(await screen.findByRole('button', { name: 'Shipped 1' })).toBeInTheDocument();
+  expect(requests).toContainEqual(['/api/admin/orders/CD-ADMIN/status', { status: 'shipped' }]);
+  userEvent.click(screen.getByRole('button', { name: 'New 0' }));
+  expect(screen.queryByText('CD-ADMIN')).not.toBeInTheDocument();
+});

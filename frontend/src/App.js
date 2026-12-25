@@ -5,6 +5,7 @@ import Navbar from './Components/Navbar/Navbar';
 import { jumpToTop, useSmoothScroll } from './motion';
 import { ShopProvider } from './Context/ShopContext';
 import Account from './Pages/Account';
+import Admin from './Pages/Admin';
 import Cart from './Pages/Cart';
 import Checkout from './Pages/Checkout';
 import Contact from './Pages/Contact';
@@ -46,6 +47,7 @@ function App() {
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/login" element={<LoginSignup />} />
             <Route path="/account" element={<Account />} />
+            <Route path="/admin" element={<Admin />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="*" element={<NotFound />} />
           </Routes>

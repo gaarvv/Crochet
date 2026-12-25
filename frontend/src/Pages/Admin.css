@@ -1,0 +1,135 @@
+.admin {
+  max-width: 1080px;
+}
+.admin-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 28px;
+}
+.admin-title p {
+  display: flex;
+  gap: 20px;
+}
+.admin-login {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  max-width: 420px;
+}
+.admin-login .field {
+  width: 100%;
+}
+.admin-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.admin-choices button {
+  padding: 9px 16px;
+  border: 1.5px solid #7f9488;
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+}
+.admin-choices button span {
+  margin-left: 4px;
+  font-weight: 400;
+}
+.admin-choices button[aria-pressed='true'] {
+  border-color: var(--bottle);
+  background: var(--bottle);
+  color: #fff;
+}
+.admin h2 {
+  font-family: var(--body);
+  font-size: 1.1875rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+/* The stripe is the yarn colour for each status. */
+.admin-order {
+  margin-bottom: 20px;
+  padding: 22px 24px;
+  border-left: 8px solid var(--stripe);
+  background: #f5f9f4;
+}
+.admin-order.is-new { --stripe: #f0b323; }
+.admin-order.is-confirmed { --stripe: #4c8fb8; }
+.admin-order.is-shipped { --stripe: #3f8a5f; }
+.admin-order.is-cancelled { --stripe: #b4bdb7; }
+.admin-order header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.admin-order header p {
+  color: var(--ink-soft);
+}
+.admin-order .field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin-order .field label {
+  margin: 0;
+}
+.admin-order .field select {
+  width: auto;
+  padding: 9px 12px;
+}
+.admin-order-body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px 48px;
+  margin-top: 18px;
+}
+.admin-order address {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 4px;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+.admin-note {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.admin-message {
+  max-width: 760px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.admin-message-text {
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+.admin-subscribers li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.admin-subscribers li span:last-child {
+  color: var(--ink-soft);
+}
+@media (max-width: 700px) {
+  .admin-order {
+    padding: 18px 16px;
+  }
+  .admin-order-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

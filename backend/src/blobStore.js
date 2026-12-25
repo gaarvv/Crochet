@@ -6,10 +6,11 @@ import * as vercelBlob from '@vercel/blob';
 //
 //   users/<hash of email>.json        orders/<user id or guest>/<time>-<reference>.json
 //   sessions/<hash of token>.json     messages/<time>-<id>.json
-//                                     subscribers/<hash of email>.json
+//   order-status/<reference>.json     subscribers/<hash of email>.json
 //
 // Writing never overwrites, so two people can't both claim one email and no
-// order can replace another. Times lead the file names, so names sort by date.
+// order can replace another. The one exception is order-status, which is kept
+// apart from the orders so that changing it can't damage one. Times lead the file names, so names sort by date.
 const hash = (text) => createHash('sha256').update(text).digest('hex');
 
 export function createBlobStore(blob = vercelBlob) {
@@ -21,8 +22,7 @@ export function createBlobStore(blob = vercelBlob) {
     return result?.statusCode === 200 ? new Response(result.stream).json() : null;
   }
 
-  // Newest first.
-  async function readAll(prefix) {
+  async function listPaths(prefix) {
     const paths = [];
     let cursor;
     do {
@@ -30,7 +30,12 @@ export function createBlobStore(blob = vercelBlob) {
       paths.push(...page.blobs.map(({ pathname }) => pathname));
       cursor = page.hasMore ? page.cursor : undefined;
     } while (cursor);
-    const records = await Promise.all(paths.map(read));
+    return paths;
+  }
+
+  // Newest first.
+  async function readAll(prefix) {
+    const records = await Promise.all((await listPaths(prefix)).map(read));
     return records.filter(Boolean).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
@@ -47,6 +52,7 @@ export function createBlobStore(blob = vercelBlob) {
 
   const now = () => new Date().toISOString();
   const userPath = (email) => `users/${hash(email)}.json`;
+  const statusPath = (reference) => `order-status/${reference}.json`;
   const sessionPath = (tokenHash) => `sessions/${tokenHash}.json`;
 
   return {
@@ -74,6 +80,14 @@ export function createBlobStore(blob = vercelBlob) {
     },
     listOrders: (userId) => readAll(`orders/${userId}/`),
 
+    // Returns false if there is no such order.
+    async setOrderStatus(reference, status) {
+      const paths = await listPaths('orders/');
+      if (!/^CD-[A-Z0-9]+$/.test(reference) || !paths.some((path) => path.endsWith(`-${reference}.json`))) return false;
+      await write(statusPath(reference), { reference, status, createdAt: now() }, { allowOverwrite: true });
+      return true;
+    },
+
     async createMessage({ name, email, topic, message }) {
       const createdAt = now();
       await write(`messages/${createdAt}-${randomUUID()}.json`, { name, email, topic, message, createdAt });
@@ -83,8 +97,14 @@ export function createBlobStore(blob = vercelBlob) {
     },
 
     async inbox() {
-      const [orders, messages, subscribers] = await Promise.all(['orders/', 'messages/', 'subscribers/'].map(readAll));
-      return { orders, messages, subscribers };
+      const [orders, messages, subscribers, statuses] =
+        await Promise.all(['orders/', 'messages/', 'subscribers/', 'order-status/'].map(readAll));
+      const statusOf = new Map(statuses.map(({ reference, status }) => [reference, status]));
+      return {
+        orders: orders.map((order) => ({ ...order, status: statusOf.get(order.reference) ?? 'new' })),
+        messages,
+        subscribers,
+      };
     },
   };
 }

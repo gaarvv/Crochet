@@ -12,6 +12,7 @@ const customer = {
   name: 'Test Buyer', email: 'buyer@example.com', phone: '9876543210',
   address: '1 Test Street', city: 'Pune', pincode: '411001',
 };
+const adminPassword = 'correct horse battery';
 const account = (email) => ({ name: 'Asha', email, password: 'longenough' });
 
 // The local store and the Vercel store must behave the same way.
@@ -25,7 +26,7 @@ for (const [name, store] of Object.entries(stores)) describe(name, () => {
   let base;
 
   before(async () => {
-    server = createApp({ store, catalog, limitRequests: false }).listen(0);
+    server = createApp({ store, catalog, adminPassword, limitRequests: false }).listen(0);
     await new Promise((resolve) => server.once('listening', resolve));
     base = `http://localhost:${server.address().port}/api`;
   });
@@ -112,4 +113,57 @@ for (const [name, store] of Object.entries(stores)) describe(name, () => {
     assert.equal(inbox.messages[0].message, 'A whale?');
     assert.ok(inbox.orders.length > 0);
   });
+
+  test('the admin side is closed without the password', async () => {
+    const customerLogin = await call('POST', '/signup', account('nosy@example.com'));
+    const later = Date.now() + 1e9;
+    for (const cookie of [undefined, customerLogin.cookie, 'admin=', `admin=${later}`, `admin=${later}.${'0'.repeat(64)}`]) {
+      assert.equal((await call('GET', '/admin/inbox', null, cookie)).status, 401);
+      assert.equal((await call('POST', '/admin/orders/CD-X/status', { status: 'shipped' }, cookie)).status, 401);
+    }
+    for (const password of ['wrong', '', null, ['x'], { length: 21 }]) {
+      const res = await call('POST', '/admin/login', { password });
+      assert.equal(res.status, 401);
+      assert.equal(res.cookie, undefined);
+    }
+  });
+
+  test('an admin login can’t be stretched past its expiry', async () => {
+    const { cookie } = await call('POST', '/admin/login', { password: adminPassword });
+    const stretched = cookie.replace(/=(\d+)/, (_, expiry) => `=${Number(expiry) + 1000}`);
+    assert.equal((await call('GET', '/admin/inbox', null, cookie)).status, 200);
+    assert.equal((await call('GET', '/admin/inbox', null, stretched)).status, 401);
+  });
+
+  test('the admin sees everything and can change an order’s status', async () => {
+    const login = await call('POST', '/admin/login', { password: adminPassword });
+    assert.match(login.setCookie, /HttpOnly/);
+    assert.match(login.setCookie, /SameSite=Strict/);
+    const items = [{ id: catalog[0].id, size: catalog[0].sizes[0], quantity: 1 }];
+    const { reference } = (await call('POST', '/orders', { customer, items })).body.order;
+    const find = async () =>
+      (await call('GET', '/admin/inbox', null, login.cookie)).body.orders.find((order) => order.reference === reference);
+    const set = (ref, status) => call('POST', `/admin/orders/${ref}/status`, { status }, login.cookie);
+
+    assert.equal((await find()).status, 'new');
+    assert.equal((await find()).customer.phone, customer.phone);
+    assert.equal((await set(reference, 'confirmed')).status, 200);
+    assert.equal((await set(reference, 'shipped')).status, 200);
+    assert.equal((await find()).status, 'shipped');
+    assert.equal((await set(reference, 'lost')).status, 400);
+    assert.equal((await set('CD-NOTREAL', 'shipped')).status, 404);
+    assert.equal((await set(reference.slice(3), 'shipped')).status, 404);
+  });
+});
+
+test('the admin side stays off without a long enough password', async () => {
+  for (const adminPassword of ['', 'short']) {
+    const server = createApp({ store: stores.sqlite, catalog, adminPassword }).listen(0);
+    await new Promise((resolve) => server.once('listening', resolve));
+    const res = await fetch(`http://localhost:${server.address().port}/api/admin/login`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: adminPassword }),
+    });
+    assert.equal(res.status, 503);
+    server.close();
+  }
 });

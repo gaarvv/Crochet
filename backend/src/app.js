@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { createAdmin } from './admin.js';
 import { DUMMY_HASH, checkPassword, currentUser, endSession, hashPassword, startSession } from './auth.js';
 import { validateEmail, validateMessage, validateOrder, validateSignup } from './validate.js';
 
@@ -13,7 +14,7 @@ const newReference = () =>
 
 const hasErrors = (errors) => Object.keys(errors).length > 0;
 
-export function createApp({ store, catalog, buildDir, limitRequests = true }) {
+export function createApp({ store, catalog, buildDir, adminPassword = process.env.ADMIN_PASSWORD, limitRequests = true }) {
   const app = express();
   app.disable('x-powered-by');
   // Set TRUST_PROXY=1 when hosting behind one reverse proxy, so rate limits
@@ -99,6 +100,8 @@ export function createApp({ store, catalog, buildDir, limitRequests = true }) {
     await store.addSubscriber(value.email);
     res.status(201).json({ ok: true });
   });
+
+  api.use('/admin', createAdmin({ store, password: adminPassword, loginLimit: limit(10) }));
 
   api.use((req, res) => res.status(404).json({ message: 'Not found.' }));
   app.use('/api', api);

@@ -32,11 +32,22 @@ With `NODE_ENV=production` the login cookie is only sent over HTTPS (browsers ma
 | --- | --- |
 | `PORT` | Backend port. Default 4000. |
 | `DB_FILE` | Where the database lives. Default `backend/data/shop.db`. Put it on a persistent disk when hosting. |
+| `ADMIN_PASSWORD` | Password for `/admin`, 12 characters or more. The page is off without it. |
 | `TRUST_PROXY` | Set to `1` when hosted behind one reverse proxy, so rate limits count visitors separately. |
 
 ## Read orders and messages
 
-No emails are sent. This prints orders, messages and newsletter signups:
+No emails are sent, so check the admin page: `/admin`. It lists orders, messages and newsletter signups, and lets you mark each order new, confirmed, shipped or cancelled.
+
+It stays off until you set `ADMIN_PASSWORD` (12 characters or more). On Vercel, add it under Settings, Environment Variables, then redeploy. Locally:
+
+```bash
+ADMIN_PASSWORD='choose-a-long-one' npm run dev --prefix backend
+```
+
+A login lasts 12 hours. Changing the password logs every device out.
+
+The same data is available in the terminal:
 
 ```bash
 npm run inbox --prefix backend
@@ -59,7 +70,7 @@ The project is linked to Vercel: pushing to `main` updates the live site. `verce
 
 - `frontend/src/Context/ShopContext.jsx` holds the cart (saved in the browser) and the signed-in user.
 - `frontend/src/api.js` and `useForm.js` are the only path from a form to the backend.
-- `backend/src/app.js` has the API routes, `validate.js` the input rules, `auth.js` passwords and sessions.
+- `backend/src/app.js` has the API routes, `validate.js` the input rules, `auth.js` passwords and sessions, `admin.js` the owner's side.
 - The browser sends only product ids, sizes and quantities. The backend looks up the prices.
 
 ## Motion
