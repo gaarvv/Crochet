@@ -17,8 +17,7 @@
 .filters select {
   height: 48px;
   padding: 0 14px;
-  border: 1.5px solid #7f9488;
-  border-radius: 10px;
+  border: 2px solid var(--edge);
   background: #fff;
 }
 .filters input {
@@ -33,7 +32,6 @@
   width: 58px;
   padding: 5px 5px 2px;
   border: 0;
-  border-radius: 8px;
   background: none;
   font-size: 0.875rem;
   text-transform: capitalize;
@@ -44,10 +42,10 @@
   margin-bottom: 2px;
 }
 .filter-colours button:hover {
-  background: #e6f0e4;
+  background: var(--blush);
 }
 .filter-colours button[aria-pressed='true'] {
-  background: var(--bottle);
+  background: var(--accent);
   color: #fff;
 }
 .filter-result {

@@ -1,15 +1,19 @@
 :root {
-  --bottle: #0f4a38;
-  --bottle-deep: #0a3528;
-  --sage: #bdd8bb;
-  --butter: #f8eeb1;
-  --rose: #f7d0d8;
-  --berry: #b3243b;
-  --ink: #15291f;
-  --ink-soft: #4d6056;
-  --line: #cfdccf;
+  --accent: #b8175f;
+  --accent-deep: #860c42;
+  --blush: #ffd3e2;
+  --butter: #fff0a8;
+  --lilac: #e4d5fb;
+  --leaf: #2b7550;
+  --berry: #b8175f;
+  --paper: #fff7fa;
+  --ink: #4b1238;
+  --ink-soft: #7d4766;
+  --edge: #b0688a;
+  --line: #f3bfd3;
 
-  --display: 'Playfair Display Variable', Georgia, serif;
+  /* The pixel face has no rupee sign, so prices stay in the body face. */
+  --display: 'Pixelify Sans Variable', 'Courier New', monospace;
   --body: 'Hanken Grotesk Variable', system-ui, sans-serif;
 
   --gutter: clamp(20px, 5vw, 80px);
@@ -24,11 +28,13 @@
 
 body {
   margin: 0;
-  background: #fff;
+  background: var(--paper) var(--wallpaper) center top / 720px;
   color: var(--ink);
   font-family: var(--body);
   font-size: 1.0625rem;
   line-height: 1.55;
+  /* The pixel face draws its fi and fl ligatures like a capital A. */
+  font-variant-ligatures: none;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -43,15 +49,15 @@ ul, ol {
 
 h1, h2 {
   font-family: var(--display);
-  font-weight: 850;
-  letter-spacing: -0.025em;
+  font-weight: 700;
+  letter-spacing: 0;
   line-height: 1;
   text-wrap: balance;
 }
 
 h1 { font-size: clamp(2.75rem, 6vw, 5rem); }
 h2 { font-size: clamp(2.1rem, 4vw, 3.5rem); }
-h3 { font-size: 1.0625rem; font-weight: 650; line-height: 1.3; }
+h3 { font-family: var(--display); font-size: 1.1875rem; font-weight: 600; line-height: 1.2; }
 
 img {
   display: block;
@@ -64,7 +70,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 
 :focus-visible {
-  outline: 3px solid var(--bottle);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -107,20 +113,37 @@ main { min-height: 60vh; }
   color: var(--ink-soft);
 }
 
+/* The four outer shadows draw a pixel-cornered box, the inner one its shade. */
 .button {
   display: inline-block;
-  padding: 15px 28px;
+  margin: 4px;
+  padding: 11px 24px 14px;
   border: 0;
-  border-radius: 999px;
-  background: var(--bottle);
+  background: var(--accent);
+  box-shadow:
+    -4px 0 var(--accent), 4px 0 var(--accent), 0 -4px var(--accent), 0 4px var(--accent-deep),
+    inset 0 -4px var(--accent-deep);
   color: #fff;
-  font-weight: 650;
+  font-family: var(--display);
+  font-size: 1.25rem;
+  font-weight: 600;
   line-height: 1.3;
   text-align: center;
   text-decoration: none;
 }
-.button:hover { background: var(--bottle-deep); }
+.button:hover { background: var(--accent-deep); }
+.button:active {
+  box-shadow: -4px 0 var(--accent-deep), 4px 0 var(--accent-deep), 0 -4px var(--accent-deep), 0 4px var(--accent-deep);
+}
+.button:focus-visible { outline-offset: 7px; }
 .button:disabled { opacity: 0.6; cursor: default; }
+.button-plain {
+  background: #fff;
+  box-shadow: -4px 0 #fff, 4px 0 #fff, 0 -4px #fff, 0 4px var(--blush), inset 0 -4px var(--blush);
+  color: var(--accent);
+}
+.button-plain:hover { background: var(--butter); }
+.button-plain:active { box-shadow: -4px 0 #fff, 4px 0 #fff, 0 -4px #fff, 0 4px #fff; }
 
 .text-button {
   padding: 4px 0;

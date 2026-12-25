@@ -30,8 +30,7 @@
 }
 .admin-choices button {
   padding: 9px 16px;
-  border: 1.5px solid #7f9488;
-  border-radius: 999px;
+  border: 2px solid var(--edge);
   background: #fff;
   font-weight: 600;
 }
@@ -40,8 +39,8 @@
   font-weight: 400;
 }
 .admin-choices button[aria-pressed='true'] {
-  border-color: var(--bottle);
-  background: var(--bottle);
+  border-color: var(--accent);
+  background: var(--accent);
   color: #fff;
 }
 .admin h2 {
@@ -57,7 +56,7 @@
   margin-bottom: 20px;
   padding: 22px 24px;
   border-left: 8px solid var(--stripe);
-  background: #f5f9f4;
+  background: #fff;
 }
 .admin-order.is-new { --stripe: #f0b323; }
 .admin-order.is-confirmed { --stripe: #4c8fb8; }
@@ -132,4 +131,56 @@
   .admin-order-body {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Demo only */
+.admin-yours {
+  margin-left: 10px;
+  padding: 2px 9px 4px;
+  background: var(--butter);
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.admin-demo-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 28px;
+  padding: 20px 24px;
+  background: var(--lilac);
+}
+.admin-demo-note p {
+  flex: 1 1 320px;
+  max-width: 38em;
+}
+.admin-explain {
+  margin-top: 18px;
+}
+.admin-explain summary {
+  width: fit-content;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-explain ol {
+  display: grid;
+  gap: 8px;
+  max-width: 46em;
+  margin-top: 12px;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+.admin-explain code {
+  background: var(--butter);
+  font-size: 0.9375em;
+  overflow-wrap: anywhere;
+}
+.admin-demo-real {
+  max-width: 44em;
+  margin-top: 32px;
+  color: var(--ink-soft);
 }

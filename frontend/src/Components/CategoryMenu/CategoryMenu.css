@@ -14,8 +14,8 @@
 .category-menu .flowing-menu__label,
 .category-menu .flowing-menu__part-text {
   font-family: var(--display);
-  font-weight: 850;
-  letter-spacing: -0.025em;
+  font-weight: 700;
+  letter-spacing: 0;
 }
 .category-menu .flowing-menu__label {
   font-size: clamp(44px, 56cqh, 150px);

@@ -1,7 +1,9 @@
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 import './ContactForm.css'
 import { api } from '../../api'
 import { useShop } from '../../Context/ShopContext'
+import { addToDemo } from '../../demo'
 import useForm from '../../useForm'
 import Field, { FormError } from '../Field/Field'
 
@@ -12,6 +14,7 @@ export const ContactForm = ({ topic = TOPICS[0], messageLabel = 'Message', messa
   const [done, setDone] = useState(false)
   const { errors, message, sending, onSubmit } = useForm(async (fields) => {
     await api('/messages', fields)
+    addToDemo('messages', fields)
     setDone(true)
   })
 
@@ -19,7 +22,7 @@ export const ContactForm = ({ topic = TOPICS[0], messageLabel = 'Message', messa
     return (
       <div className="contact-done" role="status">
         <h2>Message sent</h2>
-        <p>We’ll reply to the email address you gave.</p>
+        <p>This is a demo, so nobody will reply. You can <Link className="text-link" to="/demo/admin">read it in the admin panel</Link>.</p>
       </div>
     )
   }

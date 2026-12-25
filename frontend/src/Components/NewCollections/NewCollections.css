@@ -21,13 +21,12 @@
   place-items: center;
   width: 56px;
   height: 56px;
-  border: 2px solid var(--bottle);
-  border-radius: 50%;
+  border: 2px solid var(--accent);
   background: none;
-  color: var(--bottle);
+  color: var(--accent);
 }
 .new-collections-head button:hover {
-  background: var(--bottle);
+  background: var(--accent);
   color: #fff;
 }
 .new-collections-head svg {

@@ -3,10 +3,10 @@
   overflow: hidden;
   display: flex;
   align-items: center;
-  height: calc(100svh - 74px);
+  height: calc(100svh - 124px);
   min-height: 600px;
   max-height: 1080px;
-  background: var(--sage);
+  background: var(--blush);
 }
 /* Clicks pass through the empty part of the text column to the blanket. */
 .hero-left {
@@ -23,9 +23,9 @@
   pointer-events: auto;
 }
 .hero-left h1 {
-  font-size: clamp(3.5rem, min(8vw, 15.5vh), 9rem);
+  font-size: clamp(3.5rem, min(6.5vw, 14vh), 7.5rem);
   line-height: 0.95;
-  color: var(--bottle);
+  color: var(--accent);
 }
 .hero-left p {
   max-width: 24em;
@@ -39,7 +39,7 @@
   display: grid;
   gap: 8px;
   padding: 8px;
-  background: #fbf6e6;
+  background: #fff;
   transform: translateY(-50%) rotate(-9deg);
 }
 .hero-row {
@@ -78,7 +78,7 @@
     padding: 40px var(--gutter) 64px;
   }
   .hero-left h1 {
-    font-size: clamp(3.5rem, 17.5vw, 7rem);
+    font-size: clamp(3.25rem, 16.5vw, 6.5rem);
   }
   .hero-blanket {
     --square: 33vw;

@@ -1,8 +1,9 @@
 import React from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import './Navbar.css'
-import logo from '../Assets/footer_logo.png'
 import { useShop } from '../../Context/ShopContext'
+import { FLOWER_COLOURS } from '../../pixels'
+import PixelFlower from '../PixelFlower/PixelFlower'
 
 const LINKS = [
   ['/shop', 'Shop all'],
@@ -12,14 +13,19 @@ const LINKS = [
   ['/toys', 'Toys'],
 ]
 
+export const Logo = ({ className }) => (
+  <Link className={`logo ${className}`} to="/demo" aria-label="crochet.designer, shop home">
+    <PixelFlower colours={FLOWER_COLOURS[0]} />
+    crochet.designer
+  </Link>
+)
+
 export const Navbar = () => {
   const { count, user } = useShop()
 
   return (
     <header className="navbar">
-      <Link className="nav-logo" to="/">
-        <img src={logo} alt="crochet.designer, home" />
-      </Link>
+      <Logo className="nav-logo" />
       <nav className="nav-menu" aria-label="Main">
         <ul>
           {LINKS.map(([to, label]) => (

@@ -40,8 +40,10 @@ const Choices = ({ label, options, value, onChange }) => (
   </div>
 )
 
-const Order = ({ order, onStatus }) => {
-  const { reference, customer, items, note, total, createdAt, status } = order
+const Yours = () => <span className="admin-yours">from you</span>
+
+const Order = ({ order, onStatus, explain }) => {
+  const { reference, customer, items, note, total, createdAt, status, yours } = order
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -49,8 +51,7 @@ const Order = ({ order, onStatus }) => {
     setSaving(true)
     setError('')
     try {
-      const saved = await api(`/admin/orders/${reference}/status`, { status: event.target.value })
-      onStatus(reference, saved.status)
+      await onStatus(reference, event.target.value)
     } catch (problem) {
       setError(problem.message)
     } finally {
@@ -62,7 +63,7 @@ const Order = ({ order, onStatus }) => {
     <li className={`admin-order is-${status}`}>
       <header>
         <div>
-          <h2>{reference}</h2>
+          <h2>{reference}{yours && <Yours />}</h2>
           <p>{formatTime(createdAt)}</p>
         </div>
         <Field label="Status" as="select" value={status} onChange={change} disabled={saving}>
@@ -83,11 +84,12 @@ const Order = ({ order, onStatus }) => {
         </address>
       </div>
       {note && <p className="admin-note"><strong>Note:</strong> {note}</p>}
+      {explain?.(order)}
     </li>
   )
 }
 
-const Orders = ({ orders, onStatus }) => {
+const Orders = ({ orders, onStatus, explain }) => {
   const [filter, setFilter] = useState('all')
   const withStatus = (status) => orders.filter((order) => order.status === status)
   const shown = filter === 'all' ? orders : withStatus(filter)
@@ -106,7 +108,7 @@ const Orders = ({ orders, onStatus }) => {
         ]}
       />
       {shown.length === 0 && <p className="lead">No {STATUSES[filter].toLowerCase()} orders.</p>}
-      <ul>{shown.map((order) => <Order key={order.reference} order={order} onStatus={onStatus} />)}</ul>
+      <ul>{shown.map((order) => <Order key={order.reference} order={order} onStatus={onStatus} explain={explain} />)}</ul>
     </>
   )
 }
@@ -114,9 +116,9 @@ const Orders = ({ orders, onStatus }) => {
 const Messages = ({ messages }) => (
   messages.length ? (
     <ul>
-      {messages.map(({ name, email, topic, message, createdAt }) => (
+      {messages.map(({ name, email, topic, message, createdAt, yours }) => (
         <li className="admin-message" key={createdAt + email}>
-          <h2>{topic}</h2>
+          <h2>{topic}{yours && <Yours />}</h2>
           <p>{name}, <a href={mailto(email, `Your message to crochet.designer: ${topic}`)}>{email}</a>, {formatTime(createdAt)}</p>
           <p className="admin-message-text">{message}</p>
         </li>
@@ -128,17 +130,40 @@ const Messages = ({ messages }) => (
 const Subscribers = ({ subscribers }) => (
   subscribers.length ? (
     <ul className="admin-subscribers">
-      {subscribers.map(({ email, createdAt }) => (
-        <li key={email}><span>{email}</span> <span>{formatTime(createdAt)}</span></li>
+      {subscribers.map(({ email, createdAt, yours }) => (
+        <li key={createdAt + email}><span>{email}{yours && <Yours />}</span> <span>{formatTime(createdAt)}</span></li>
       ))}
     </ul>
   ) : <p className="lead">No newsletter signups yet.</p>
 )
 
+// Everything customers have sent. `onStatus` saves an order's new status, and
+// `explain` can add something of its own to each order.
+export const Inbox = ({ inbox, onStatus, explain }) => {
+  const [view, setView] = useState('orders')
+
+  return (
+    <>
+      <Choices
+        label="Section"
+        value={view}
+        onChange={setView}
+        options={[
+          ['orders', 'Orders', inbox.orders.length],
+          ['messages', 'Messages', inbox.messages.length],
+          ['subscribers', 'Newsletter', inbox.subscribers.length],
+        ]}
+      />
+      {view === 'orders' && <Orders orders={inbox.orders} onStatus={onStatus} explain={explain} />}
+      {view === 'messages' && <Messages messages={inbox.messages} />}
+      {view === 'subscribers' && <Subscribers subscribers={inbox.subscribers} />}
+    </>
+  )
+}
+
 export const Admin = () => {
   usePageTitle('Admin')
   const [inbox, setInbox] = useState(undefined) // undefined: loading, null: logged out
-  const [view, setView] = useState('orders')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -161,10 +186,13 @@ export const Admin = () => {
     api('/admin/logout', {}).then(() => setInbox(null), (problem) => setError(problem.message))
   }
 
-  const onStatus = (reference, status) => setInbox((current) => current && ({
-    ...current,
-    orders: current.orders.map((order) => (order.reference === reference ? { ...order, status } : order)),
-  }))
+  const onStatus = async (reference, choice) => {
+    const { status } = await api(`/admin/orders/${reference}/status`, { status: choice })
+    setInbox((current) => current && ({
+      ...current,
+      orders: current.orders.map((order) => (order.reference === reference ? { ...order, status } : order)),
+    }))
+  }
 
   return (
     <div className="page admin">
@@ -179,23 +207,7 @@ export const Admin = () => {
       </div>
       <FormError>{error}</FormError>
       {inbox === null && <Login onDone={load} />}
-      {inbox && (
-        <>
-          <Choices
-            label="Section"
-            value={view}
-            onChange={setView}
-            options={[
-              ['orders', 'Orders', inbox.orders.length],
-              ['messages', 'Messages', inbox.messages.length],
-              ['subscribers', 'Newsletter', inbox.subscribers.length],
-            ]}
-          />
-          {view === 'orders' && <Orders orders={inbox.orders} onStatus={onStatus} />}
-          {view === 'messages' && <Messages messages={inbox.messages} />}
-          {view === 'subscribers' && <Subscribers subscribers={inbox.subscribers} />}
-        </>
-      )}
+      {inbox && <Inbox inbox={inbox} onStatus={onStatus} />}
     </div>
   )
 }

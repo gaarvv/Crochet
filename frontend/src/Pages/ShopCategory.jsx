@@ -2,7 +2,7 @@ import React from 'react'
 import { useSearchParams } from 'react-router-dom'
 import './ShopCategory.css'
 import ContactForm from '../Components/ContactForm/ContactForm'
-import GrannySquare from '../Components/GrannySquare/GrannySquare'
+import { FlowerSquare } from '../Components/PixelFlower/PixelFlower'
 import Item from '../Components/Item/Item'
 import products, { COLOURS } from '../Data/products'
 import usePageTitle from '../usePageTitle'
@@ -37,7 +37,7 @@ const RequestPage = ({ title, intro, hint }) => (
       <h1>{title}</h1>
       <p className="lead">{intro}</p>
       <div className="request-squares">
-        {['yellow', 'blue', 'pink'].map((name) => <GrannySquare key={name} shades={COLOURS[name]} animate />)}
+        {['yellow', 'blue', 'pink'].map((name) => <FlowerSquare key={name} shades={COLOURS[name]} animate />)}
       </div>
     </div>
     <ContactForm topic={title} messageLabel="What should we make?" messageHint={hint} />
@@ -104,7 +104,7 @@ export const ShopCategory = ({ category }) => {
         <div className="filter-colours" role="group" aria-label="Yarn colour">
           {colours.map((name) => (
             <button key={name} aria-pressed={colour === name} onClick={() => setFilter('colour', colour === name ? '' : name)}>
-              <GrannySquare shades={COLOURS[name]} />
+              <FlowerSquare shades={COLOURS[name]} />
               {name}
             </button>
           ))}

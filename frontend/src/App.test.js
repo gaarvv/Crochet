@@ -116,3 +116,31 @@ test('the admin page asks for a password, then lists orders and saves a new stat
   userEvent.click(screen.getByRole('button', { name: 'New 0' }));
   expect(screen.queryByText('CD-ADMIN')).not.toBeInTheDocument();
 });
+
+test('the front page leads to the shop and to the admin panel', async () => {
+  await open('/');
+  for (const link of screen.getAllByRole('link', { name: 'Try demo' })) expect(link).toHaveAttribute('href', '/demo');
+  userEvent.click(screen.getByRole('link', { name: 'Open the admin panel' }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Admin panel' })).toBeInTheDocument();
+});
+
+test('an order placed with the sample details appears in the demo admin panel', async () => {
+  orderResponse = respond(201, {
+    order: { reference: 'CD-MINE', total: 999, items: [{ id: 1, name: 'Mikasa Scarf', size: 'One size', quantity: 1, price: 999 }] },
+  });
+  localStorage.setItem('crochet-cart', JSON.stringify([{ id: 1, size: 'One size', quantity: 1 }]));
+  await open('/checkout');
+  userEvent.click(screen.getByRole('button', { name: 'Fill in sample details' }));
+  userEvent.click(screen.getByRole('button', { name: 'Place order' }));
+  userEvent.click(await screen.findByRole('link', { name: 'See it in the admin panel' }));
+  expect(requests[0][1].customer.city).toBe('Jaipur');
+
+  const order = screen.getAllByRole('listitem').find((item) => item.textContent.startsWith('CD-MINE'));
+  expect(order).toHaveTextContent('from you');
+  expect(order).toHaveTextContent('Marigold Example');
+  userEvent.selectOptions(within(order).getByLabelText('Status'), 'shipped');
+  expect(await screen.findByRole('button', { name: 'Shipped 2' })).toBeInTheDocument();
+
+  userEvent.click(screen.getByRole('button', { name: 'Reset the demo' }));
+  expect(screen.queryByText('CD-MINE')).not.toBeInTheDocument();
+});

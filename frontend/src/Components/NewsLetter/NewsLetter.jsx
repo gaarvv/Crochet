@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 import './NewsLetter.css'
 import { api } from '../../api'
+import { addToDemo } from '../../demo'
 import useForm from '../../useForm'
 import Field, { FormError } from '../Field/Field'
 
@@ -8,6 +10,7 @@ export const NewsLetter = () => {
   const [done, setDone] = useState(false)
   const { errors, message, sending, onSubmit } = useForm(async (fields) => {
     await api('/subscribers', fields)
+    addToDemo('subscribers', fields)
     setDone(true)
   })
 
@@ -18,7 +21,7 @@ export const NewsLetter = () => {
         <p>New pieces and offers, by email.</p>
       </div>
       {done ? (
-        <p className="newsletter-done" role="status">You’re subscribed.</p>
+        <p className="newsletter-done" role="status">You’re subscribed. <Link className="text-link" to="/demo/admin">See it in the admin panel</Link></p>
       ) : (
         <form onSubmit={onSubmit} noValidate>
           <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />

@@ -10,7 +10,7 @@
   max-height: 860px;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  background: var(--sage);
+  background: var(--blush);
 }
 .product-info {
   align-self: center;
@@ -51,25 +51,24 @@
   min-width: 56px;
   height: 52px;
   padding: 0 16px;
-  border: 1.5px solid #7f9488;
-  border-radius: 10px;
+  border: 2px solid var(--edge);
   font-weight: 600;
   cursor: pointer;
 }
 .sizes label span:hover {
-  background: #e6f0e4;
+  background: var(--blush);
 }
 .sizes input:checked + span {
-  border-color: var(--bottle);
-  background: var(--bottle);
+  border-color: var(--accent);
+  background: var(--accent);
   color: #fff;
 }
 .sizes input:focus-visible + span {
-  outline: 3px solid var(--bottle);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 .product-info .button {
-  width: 100%;
+  width: calc(100% - 8px);
 }
 .product-added {
   min-height: 1.55em;

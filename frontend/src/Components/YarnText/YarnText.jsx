@@ -8,12 +8,12 @@ export const YarnText = () => {
       <CurvedLoop
         marqueeText="Loop, pull through, repeat"
         separator="✽"
-        separatorColor="#d25f84"
-        color="#0f4a38"
+        separatorColor="#ff7fae"
+        color="#b8175f"
         shape="wave"
         curveAmount={190}
         fontSize={92}
-        fontWeight={850}
+        fontWeight={700}
         speed={1.1}
         scrollBoost={0.5}
       />

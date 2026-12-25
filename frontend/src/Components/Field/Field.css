@@ -8,8 +8,7 @@
 .field select {
   width: 100%;
   padding: 13px 15px;
-  border: 1.5px solid #7f9488;
-  border-radius: 10px;
+  border: 2px solid var(--edge);
   background: #fff;
 }
 .field textarea {
@@ -20,8 +19,8 @@
 .field input:focus,
 .field textarea:focus,
 .field select:focus {
-  border-color: var(--bottle);
-  outline: 2px solid var(--bottle);
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
   outline-offset: 0;
 }
 .field [aria-invalid] {

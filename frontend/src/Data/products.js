@@ -10,7 +10,8 @@ const products = catalog.filter((product) => !product.hidden).map((product) => (
 
 export const findProduct = (id) => products.find((product) => product.id === Number(id));
 
-// Four yarn shades per colour, from the centre of a granny square outwards.
+// Four yarn shades per colour, from the centre of a flower square outwards: middle, petals,
+// petal shading, background.
 export const COLOURS = {
   green: ['#f3e3a0', '#8fbf8a', '#3f8a5f', '#0f4a38'],
   blue: ['#f4f1e6', '#9cc9dc', '#4c8fb8', '#1f4f86'],

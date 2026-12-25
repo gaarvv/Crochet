@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { BrowserRouter, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import DemoBar from './Components/DemoBar/DemoBar';
 import Footer from './Components/Footer/Footer';
 import Navbar from './Components/Navbar/Navbar';
 import { jumpToTop, useSmoothScroll } from './motion';
@@ -9,6 +10,8 @@ import Admin from './Pages/Admin';
 import Cart from './Pages/Cart';
 import Checkout from './Pages/Checkout';
 import Contact from './Pages/Contact';
+import DemoAdmin from './Pages/DemoAdmin';
+import Landing from './Pages/Landing';
 import LoginSignup from './Pages/LoginSignup';
 import NotFound from './Pages/NotFound';
 import Product from './Pages/Product';
@@ -25,6 +28,17 @@ function ScrollToTop() {
   return null;
 }
 
+const Main = () => <main id="main" tabIndex={-1}><Outlet /></main>;
+
+const ShopLayout = () => (
+  <>
+    <DemoBar />
+    <Navbar />
+    <Main />
+    <Footer />
+  </>
+);
+
 function App() {
   useSmoothScroll();
 
@@ -33,10 +47,15 @@ function App() {
       <BrowserRouter>
         <ScrollToTop />
         <a className="skip-link" href="#main">Skip to content</a>
-        <Navbar />
-        <main id="main" tabIndex={-1}>
-          <Routes>
-            <Route path="/" element={<Shop />} />
+        <Routes>
+          <Route element={<Main />}>
+            <Route path="/" element={<Landing />} />
+          </Route>
+          <Route element={<><DemoBar /><Main /></>}>
+            <Route path="/demo/admin" element={<DemoAdmin />} />
+          </Route>
+          <Route element={<ShopLayout />}>
+            <Route path="/demo" element={<Shop />} />
             <Route path="/shop" element={<ShopCategory key="all" />} />
             <Route path="/womens" element={<ShopCategory key="womens" category="womens" />} />
             <Route path="/mens" element={<ShopCategory key="mens" category="mens" />} />
@@ -50,9 +69,8 @@ function App() {
             <Route path="/admin" element={<Admin />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
-        <Footer />
+          </Route>
+        </Routes>
       </BrowserRouter>
     </ShopProvider>
   );

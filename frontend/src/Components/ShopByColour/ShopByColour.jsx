@@ -1,7 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import './ShopByColour.css'
-import GrannySquare from '../GrannySquare/GrannySquare'
+import { FlowerSquare } from '../PixelFlower/PixelFlower'
 import { COLOURS } from '../../Data/products'
 
 export const ShopByColour = () => {
@@ -12,7 +12,7 @@ export const ShopByColour = () => {
         {Object.entries(COLOURS).map(([name, shades]) => (
           <li key={name}>
             <Link to={`/shop?colour=${name}`}>
-              <GrannySquare shades={shades} />
+              <FlowerSquare shades={shades} />
               <span>{name}</span>
             </Link>
           </li>

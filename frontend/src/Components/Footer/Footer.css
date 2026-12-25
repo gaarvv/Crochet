@@ -1,16 +1,17 @@
 .footer {
   position: relative;
   padding: 64px var(--gutter) 32px;
-  background: var(--bottle);
-  color: #e6f0e4;
+  background: var(--leaf);
+  color: #fff;
 }
-/* A shell-stitch edge, like the hem on a crochet top. */
+/* Pixel grass along the top edge. */
 .footer::before {
   content: '';
   position: absolute;
-  inset: -21px 0 auto;
-  height: 22px;
-  background: radial-gradient(circle at 50% 100%, var(--bottle) 21px, transparent 21.5px) center top / 42px 22px repeat-x;
+  inset: -24px 0 auto;
+  height: 25px;
+  background: var(--leaf);
+  mask: var(--grass) left bottom / 100px 25px repeat-x;
 }
 .footer-columns {
   display: flex;
@@ -19,10 +20,7 @@
 }
 .footer-logo {
   margin-right: auto;
-}
-.footer-logo img {
-  width: 190px;
-  filter: brightness(0) invert(1);
+  font-size: 2rem;
 }
 .footer li + li {
   margin-top: 8px;
@@ -47,7 +45,6 @@
 .footer-social a {
   display: block;
   padding: 6px;
-  border-radius: 8px;
   background: #fff;
 }
 .footer-social img {

@@ -27,7 +27,7 @@ export const Offers = () => {
       <div className="offers-text">
         <h2>{product.name}</h2>
         <p>{product.description}</p>
-        <Link className="button" to={`/product/${product.id}`}>See the jumper, {formatPrice(product.price)}</Link>
+        <Link className="button" to={`/product/${product.id}`}>See the jumper, <span className="offers-price">{formatPrice(product.price)}</span></Link>
       </div>
     </section>
   )

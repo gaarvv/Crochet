@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom'
 import './LoginSignup.css'
 import { api } from '../api'
 import Field, { FormError } from '../Components/Field/Field'
-import GrannySquare from '../Components/GrannySquare/GrannySquare'
+import { FlowerSquare } from '../Components/PixelFlower/PixelFlower'
 import { useShop } from '../Context/ShopContext'
 import { COLOURS } from '../Data/products'
 import useForm from '../useForm'
@@ -58,7 +58,7 @@ export const LoginSignup = () => {
         </p>
       </div>
       <div className="login-wall">
-        {WALL.map((name, i) => <GrannySquare key={i} shades={COLOURS[name]} />)}
+        {WALL.map((name, i) => <FlowerSquare key={i} shades={COLOURS[name]} />)}
       </div>
     </div>
   )

@@ -6,6 +6,7 @@ import { api } from '../api'
 import Field, { FormError } from '../Components/Field/Field'
 import { formatPrice } from '../config'
 import { useShop } from '../Context/ShopContext'
+import { addToDemo } from '../demo'
 import { jumpToTop } from '../motion'
 import useForm from '../useForm'
 import usePageTitle from '../usePageTitle'
@@ -22,6 +23,21 @@ export const OrderLines = ({ items }) => (
   </ul>
 )
 
+const SAMPLE = {
+  name: 'Marigold Example',
+  email: 'marigold@example.com',
+  phone: '00000 00000',
+  address: '7 Petal Street',
+  city: 'Jaipur',
+  pincode: '302001',
+  note: 'Pink buttons, please.',
+}
+
+const fillSample = (event) => {
+  const { elements } = event.currentTarget.form
+  for (const [name, value] of Object.entries(SAMPLE)) elements[name].value = value
+}
+
 const OrderPlaced = ({ order, email }) => {
   usePageTitle('Order placed')
   useEffect(jumpToTop, [])
@@ -30,12 +46,13 @@ const OrderPlaced = ({ order, email }) => {
     <div className="page order-placed" role="status">
       <h1>Order placed</h1>
       <p className="lead">
-        Your order number is <strong>{order.reference}</strong>. We’ll write to {email} to confirm
-        delivery and how to pay. You haven’t been charged.
+        Your order number is <strong>{order.reference}</strong>. In a real shop, we’d now write
+        to {email} about delivery and payment. This is a demo, so nothing will be charged or sent.
       </p>
       <OrderLines items={order.items} />
       <p className="summary-total"><span>Total before delivery</span> <span>{formatPrice(order.total)}</span></p>
-      <Link className="button" to="/shop">Keep shopping</Link>
+      <Link className="button" to="/demo/admin">See it in the admin panel</Link>{' '}
+      <Link className="button button-plain" to="/shop">Keep shopping</Link>
     </div>
   )
 }
@@ -46,6 +63,7 @@ export const Checkout = () => {
   const { errors, message, sending, onSubmit } = useForm(async ({ note, ...customer }) => {
     const items = lines.map(({ id, size, quantity }) => ({ id, size, quantity }))
     const { order } = await api('/orders', { customer, items, note })
+    addToDemo('orders', { ...order, customer, note, status: 'new' })
     setPlaced({ order, email: customer.email })
     clearCart()
   })
@@ -59,6 +77,10 @@ export const Checkout = () => {
       <h1>Check out</h1>
       <form className="cart" key={user?.id} onSubmit={onSubmit} noValidate>
         <div className="checkout-fields">
+          <p className="wide checkout-sample">
+            This is a demo, so please don’t use your real details.
+            <button type="button" className="button button-plain" onClick={fillSample}>Fill in sample details</button>
+          </p>
           <Field label="Full name" name="name" autoComplete="name" defaultValue={user?.name} error={errors.name} className="wide" />
           <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={user?.email} error={errors.email} />
           <Field label="Phone" name="phone" type="tel" autoComplete="tel" error={errors.phone} />
@@ -70,7 +92,7 @@ export const Checkout = () => {
         <aside className="summary">
           <OrderLines items={lines.map((line) => ({ ...line, name: line.product.name, price: line.product.price }))} />
           <p className="summary-total"><span>Total</span> <span>{formatPrice(total)}</span></p>
-          <p>You won’t pay now. We’ll contact you to confirm the delivery cost and how to pay.</p>
+          <p>There’s no payment step. The order goes to the server, then shows up in the admin panel.</p>
           <button className="button" disabled={sending}>Place order</button>
           <FormError>{errors.items ?? message}</FormError>
         </aside>

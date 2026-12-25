@@ -1,0 +1,33 @@
+.pixel-flower,
+.flower-square {
+  display: block;
+  shape-rendering: crispEdges;
+}
+.flower-square {
+  width: 100%;
+  height: 100%;
+}
+.flower-square-grid {
+  fill: none;
+  stroke: #000;
+  stroke-opacity: 0.1;
+  stroke-width: 0.06;
+  shape-rendering: auto;
+}
+.flower-square-unfinished {
+  overflow: visible;
+}
+.flower-square-paper {
+  fill: #fffbe9;
+}
+/* Fifteen rows, worked from the bottom up. */
+@media (prefers-reduced-motion: no-preference) {
+  .flower-square-animate {
+    animation: work-rows 750ms steps(15) backwards;
+  }
+}
+@keyframes work-rows {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+}

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import './Hero.css'
 import { COLOURS, findProduct } from '../../Data/products'
 import { gsap, prefersReducedMotion, useGSAP } from '../../motion'
-import GrannySquare from '../GrannySquare/GrannySquare'
+import { FlowerSquare } from '../PixelFlower/PixelFlower'
 import SplitText from '../ReactBits/SplitText'
 
 const NAMES = Object.keys(COLOURS)
@@ -22,8 +22,8 @@ const YarnSquare = ({ initial, delay }) => {
   const next = NAMES[(NAMES.indexOf(colour) + 1) % NAMES.length]
 
   return (
-    <button className="hero-square" onClick={() => setColour(next)} aria-label={`Granny square in ${colour}. Remake it in ${next}.`}>
-      <GrannySquare key={colour} shades={COLOURS[colour]} animate delay={colour === initial ? delay : 0} />
+    <button className="hero-square" onClick={() => setColour(next)} aria-label={`Flower square in ${colour}. Remake it in ${next}.`}>
+      <FlowerSquare key={colour} shades={COLOURS[colour]} animate delay={colour === initial ? delay : 0} />
     </button>
   )
 }

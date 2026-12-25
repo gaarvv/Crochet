@@ -1,7 +1,7 @@
 .offers {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  background: var(--rose);
+  background: var(--lilac);
 }
 .offers-photo {
   overflow: hidden;
@@ -32,4 +32,8 @@
   .offers {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+/* A pixel 2 is easy to read as an 8. */
+.offers-price {
+  font-family: var(--body);
 }

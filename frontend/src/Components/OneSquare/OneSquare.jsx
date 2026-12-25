@@ -3,13 +3,13 @@ import { Link } from 'react-router-dom'
 import './OneSquare.css'
 import { COLOURS, findProduct } from '../../Data/products'
 import { ScrollTrigger, prefersReducedMotion, useGSAP } from '../../motion'
-import GrannySquare, { CLUSTERS, UnfinishedSquare } from '../GrannySquare/GrannySquare'
+import { FlowerSquare, STITCHES, UnfinishedSquare } from '../PixelFlower/PixelFlower'
 
 const STEPS = [
-  ['It starts as a ring', 'A loop of yarn, with the first clusters worked straight into it.'],
-  ['Change yarn, turn the corner', 'Each round has more clusters than the last. The corners keep it square.'],
-  ['Every stitch goes through the hook', 'Three to a cluster, pulled through one at a time.'],
-  ['The last round makes the edge', 'This is the part that gets joined to its neighbours.'],
+  ['It starts in one corner', 'A crochet chart is a grid. Every square on it is one stitch.'],
+  ['Each row is one stitch longer', 'The work runs corner to corner, turning at the end of every row.'],
+  ['Change yarn when the chart does', 'Pink for a petal, yellow for the middle, green for a leaf.'],
+  ['Then the rows shrink again', 'One stitch fewer each time, down to the opposite corner.'],
   ['Join enough and you have a cardigan', ''],
 ]
 const FINAL_STEP = STEPS.length - 1
@@ -24,7 +24,7 @@ const MIDDLE = (SIZE * SIZE - 1) / 2
 const PHOTOS = [6, 14, 47, 5, 13, 8, 46, 12, 42, 10, 11, 7, 45, 18, 3]
 const YARNS = ['pink', 'blue', 'yellow', 'green', 'red', 'cream', 'purple']
 
-// A checkerboard: photos on odd cells, granny squares on even ones.
+// A checkerboard: photos on odd cells, flower squares on even ones.
 const WALL = Array.from({ length: SIZE * SIZE }, (_, i) => (
   i % 2
     ? { photo: findProduct(PHOTOS[((i - 1) / 2) % PHOTOS.length]) }
@@ -43,7 +43,7 @@ export const OneSquare = () => {
   useGSAP(() => {
     const show = (progress) => {
       const work = Math.min(progress / WORK_UNTIL, 1)
-      setWorked(Math.round(work * CLUSTERS.length))
+      setWorked(Math.round(work * STITCHES.length))
 
       const raw = (progress - PULL_BACK_FROM) / (PULL_BACK_UNTIL - PULL_BACK_FROM)
       const pull = ease(Math.min(Math.max(raw, 0), 1))
@@ -74,11 +74,11 @@ export const OneSquare = () => {
     })
   }, { scope: sectionRef })
 
-  const finished = worked >= CLUSTERS.length
-  const step = finished ? FINAL_STEP : CLUSTERS[Math.max(0, worked - 1)].round
+  const finished = worked >= STITCHES.length
+  const step = finished ? FINAL_STEP : Math.floor((worked / STITCHES.length) * FINAL_STEP)
 
   return (
-    <section className="one-square" ref={sectionRef} aria-label="How a granny square is made">
+    <section className="one-square" ref={sectionRef} aria-label="How a crochet flower square is made">
       <ol className="visually-hidden">
         {STEPS.map(([title, text]) => <li key={title}>{title}. {text}</li>)}
       </ol>
@@ -88,11 +88,11 @@ export const OneSquare = () => {
             if (i === MIDDLE) return <span key={i} />
             return photo
               ? <Link key={i} to={`/product/${photo.id}`} tabIndex={-1} aria-hidden="true"><img src={photo.image} alt="" loading="lazy" /></Link>
-              : <GrannySquare key={i} shades={COLOURS[yarn]} />
+              : <FlowerSquare key={i} shades={COLOURS[yarn]} />
           })}
         </div>
         <div className="one-square-middle" ref={squareRef}>
-          <UnfinishedSquare shades={COLOURS.multi} worked={worked} />
+          <UnfinishedSquare shades={COLOURS.pink} worked={worked} />
         </div>
         <div className={finished ? 'one-square-text one-square-text-final' : 'one-square-text'} key={step} aria-hidden="true">
           <h2>{STEPS[step][0]}</h2>

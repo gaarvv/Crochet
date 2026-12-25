@@ -34,11 +34,11 @@ export const CategoryMenu = () => {
         direction="alternate"
         imageShape="rounded"
         speed={90}
-        bgColor="#0f4a38"
-        textColor="#f8eeb1"
-        borderColor="rgba(248, 238, 177, 0.3)"
-        marqueeBgColor="#f7d0d8"
-        marqueeTextColor="#0f4a38"
+        bgColor="#ff9dc0"
+        textColor="#4b1238"
+        borderColor="rgba(75, 18, 56, 0.25)"
+        marqueeBgColor="#fff0a8"
+        marqueeTextColor="#b8175f"
       />
     </section>
   )

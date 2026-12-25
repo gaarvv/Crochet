@@ -7,7 +7,7 @@
   overflow: hidden;
   aspect-ratio: 4 / 5;
   margin-bottom: 14px;
-  background: var(--sage);
+  background: var(--blush);
 }
 .item-photo img {
   width: 100%;
@@ -19,8 +19,9 @@
   content: '';
   position: absolute;
   inset: auto 0 -1px;
-  height: 15px;
-  background: radial-gradient(circle at 50% 100%, #fff 13.5px, transparent 14px) center bottom / 28px 14px repeat-x;
+  height: 13px;
+  background: var(--paper);
+  mask: var(--hem) left bottom / 32px 12px repeat-x;
   transform: translateY(100%);
 }
 .item:hover .item-photo::after,

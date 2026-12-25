@@ -1,0 +1,229 @@
+.garden {
+  --stitch: clamp(5px, 0.7vw, 12px);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  min-height: 660px;
+  max-height: 1200px;
+  background: var(--blush) var(--chart-paper) center top / calc(var(--stitch) * 96);
+  cursor: cell;
+}
+.landing-intro {
+  position: relative;
+  align-self: flex-start;
+  padding: clamp(36px, 8vh, 110px) var(--gutter) 0;
+  cursor: auto;
+}
+.landing-intro h1 {
+  font-size: clamp(4rem, min(12.4vw, 25vh), 15rem);
+  line-height: 0.82;
+  max-width: 6em;
+  margin-left: -0.05em;
+  color: var(--accent);
+}
+.landing-intro p {
+  max-width: 27em;
+  margin: 26px 0 28px;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.landing-try {
+  padding: 16px 40px 21px;
+  font-size: 1.75rem;
+}
+
+/* The bed is the strip of grass; flowers stand in it. */
+.garden-bed {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--stitch) * 7);
+}
+.garden-bed::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--leaf);
+  mask:
+    var(--grass) left top / calc(var(--stitch) * 20) calc(var(--stitch) * 5) repeat-x,
+    linear-gradient(#000 0 0) bottom / 100% calc(var(--stitch) * 2.1) no-repeat;
+}
+.garden-flower {
+  position: absolute;
+  bottom: calc(var(--stitch) * 2);
+}
+.garden-flower.is-planted {
+  translate: -50% 0;
+}
+.garden-flower svg {
+  width: calc(var(--wide) * var(--stitch));
+  height: calc(var(--tall) * var(--stitch));
+}
+.garden-plant {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(var(--stitch) * 0.5);
+  z-index: 1;
+  padding: 4px 12px 6px;
+  border: 0;
+  background: var(--leaf);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 1.125rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.garden-plant:focus-visible {
+  outline-color: var(--butter);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garden-flower {
+    animation: grow 800ms steps(14) backwards;
+  }
+}
+@keyframes grow {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.landing-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.landing-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: var(--section) var(--gutter);
+  background: var(--butter);
+}
+.landing-side-owner {
+  background: var(--lilac);
+}
+.landing-side p {
+  max-width: 30em;
+  font-size: 1.125rem;
+}
+.landing-side .button {
+  margin-top: auto;
+}
+.landing-photos,
+.landing-ticket {
+  height: clamp(200px, 25vw, 380px);
+  margin-bottom: 14px;
+}
+.landing-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+.landing-photos img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+.landing-ticket {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 24px clamp(20px, 3vw, 48px);
+  border-left: 12px solid #f0b323;
+  background: #fff;
+}
+.landing-ticket strong {
+  font-family: var(--display);
+  font-size: clamp(1.375rem, 2.3vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.landing-ticket ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.landing-ticket li {
+  padding: 6px 14px 8px;
+  border: 2px solid var(--edge);
+  font-family: var(--display);
+  font-size: 1.0625rem;
+}
+.landing-ticket li:first-child {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.landing-steps {
+  padding: var(--section) var(--gutter) calc(var(--section) + 24px);
+}
+.landing-steps ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px clamp(20px, 3vw, 48px);
+  margin-top: 48px;
+}
+.landing-steps svg {
+  width: 77px;
+  margin-bottom: 18px;
+}
+.landing-steps h3 {
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+}
+
+.landing-foot {
+  position: relative;
+  padding: 72px var(--gutter) 80px;
+  background: var(--leaf);
+  color: #fff;
+}
+.landing-foot::before {
+  content: '';
+  position: absolute;
+  inset: -24px 0 auto;
+  height: 25px;
+  background: var(--leaf);
+  mask: var(--grass) left bottom / 100px 25px repeat-x;
+}
+.landing-foot p {
+  max-width: 40em;
+  margin: 18px 0 28px;
+  font-size: 1.125rem;
+}
+.landing-foot :focus-visible {
+  outline-color: var(--butter);
+}
+
+@media (max-width: 1000px) {
+  .landing-steps ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .landing-intro h1 {
+    font-size: 19.5vw;
+  }
+  .landing-intro p {
+    font-size: 1.125rem;
+  }
+  .garden-flower:not(.is-planted):nth-child(even) {
+    display: none;
+  }
+  .landing-sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .landing-steps ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+}

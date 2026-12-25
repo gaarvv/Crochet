@@ -1,0 +1,36 @@
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 24px;
+  min-height: 50px;
+  padding: 7px var(--gutter);
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.9375rem;
+}
+.demo-bar nav {
+  display: flex;
+}
+.demo-bar nav a {
+  padding: 5px 14px 7px;
+  border: 2px solid #fff;
+  font-family: var(--display);
+  font-size: 1.0625rem;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.demo-bar nav a + a {
+  border-left: 0;
+}
+.demo-bar nav a:hover {
+  background: var(--accent-deep);
+}
+.demo-bar nav a[aria-current] {
+  background: #fff;
+  color: var(--accent);
+}
+.demo-bar :focus-visible {
+  outline-color: var(--butter);
+}

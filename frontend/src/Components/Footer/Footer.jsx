@@ -1,11 +1,11 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
 import './Footer.css'
-import footer_logo from '../Assets/footer_logo.png'
 import instagram_logo from '../Assets/instagram_logo.png'
 import pinterest_logo from '../Assets/pinterest_logo.png'
 import whatsapp_logo from '../Assets/whatsapp_logo.png'
 import { SOCIAL_LINKS } from '../../config'
+import { Logo } from '../Navbar/Navbar'
 import { useShop } from '../../Context/ShopContext'
 
 const SOCIAL = [
@@ -20,7 +20,7 @@ export const Footer = () => {
   return (
     <footer className="footer">
       <div className="footer-columns">
-        <Link className="footer-logo" to="/"><img src={footer_logo} alt="crochet.designer, home" /></Link>
+        <Logo className="footer-logo" />
         <nav aria-label="Shop">
           <ul>
             <li><Link to="/shop">Shop all</Link></li>
