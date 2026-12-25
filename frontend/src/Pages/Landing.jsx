@@ -115,7 +115,7 @@ export const Landing = () => {
         <h2>How it’s built</h2>
         <p>
           React on the front, with GSAP for the scroll animation. Node and Express behind it, with accounts, hashed
-          passwords, rate limits and automated tests. It runs on Vercel and stores accounts and messages in Vercel Blob.
+          passwords, rate limits and automated tests. It runs on Vercel and stores accounts in Vercel Blob.
         </p>
         <Link className="button button-plain" to="/demo">Try demo</Link>
       </footer>

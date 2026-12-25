@@ -14,14 +14,14 @@ const newReference = () =>
 
 const hasErrors = (errors) => Object.keys(errors).length > 0;
 
-// The site is a demo, so orders are checked and priced but not kept, unless
-// SAVE_ORDERS is "true".
+// The site is a demo, so orders, messages and newsletter signups are checked
+// but not kept, unless SAVE_SUBMISSIONS is "true". Accounts are always kept.
 export function createApp({
   store,
   catalog,
   buildDir,
   adminPassword = process.env.ADMIN_PASSWORD,
-  saveOrders = process.env.SAVE_ORDERS === 'true',
+  saveSubmissions = process.env.SAVE_SUBMISSIONS === 'true',
   limitRequests = true,
 }) {
   const app = express();
@@ -84,7 +84,7 @@ export function createApp({
     const { errors, value } = validateOrder(req.body, catalog);
     if (hasErrors(errors)) return res.status(400).json({ errors });
     const reference = newReference();
-    if (saveOrders) {
+    if (saveSubmissions) {
       const user = await currentUser(store, req);
       await store.createOrder({ ...value, reference, userId: user?.id ?? null });
     }
@@ -101,14 +101,14 @@ export function createApp({
   api.post('/messages', formLimit, async (req, res) => {
     const { errors, value } = validateMessage(req.body);
     if (hasErrors(errors)) return res.status(400).json({ errors });
-    await store.createMessage(value);
+    if (saveSubmissions) await store.createMessage(value);
     res.status(201).json({ ok: true });
   });
 
   api.post('/subscribers', formLimit, async (req, res) => {
     const { errors, value } = validateEmail(req.body);
     if (hasErrors(errors)) return res.status(400).json({ errors });
-    await store.addSubscriber(value.email);
+    if (saveSubmissions) await store.addSubscriber(value.email);
     res.status(201).json({ ok: true });
   });
 

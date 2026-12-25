@@ -124,7 +124,7 @@ const Messages = ({ messages }) => (
         </li>
       ))}
     </ul>
-  ) : <p className="lead">No messages yet. They come from the contact page.</p>
+  ) : <p className="lead">No messages saved. The site is a demo, so it checks messages without keeping them.</p>
 )
 
 const Subscribers = ({ subscribers }) => (
@@ -134,7 +134,7 @@ const Subscribers = ({ subscribers }) => (
         <li key={createdAt + email}><span>{email}{yours && <Yours />}</span> <span>{formatTime(createdAt)}</span></li>
       ))}
     </ul>
-  ) : <p className="lead">No newsletter signups yet.</p>
+  ) : <p className="lead">No newsletter signups saved. The site is a demo, so it doesn’t keep email addresses.</p>
 )
 
 // Everything customers have sent. `onStatus` saves an order's new status, and

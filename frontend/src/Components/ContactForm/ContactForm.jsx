@@ -22,7 +22,7 @@ export const ContactForm = ({ topic = TOPICS[0], messageLabel = 'Message', messa
     return (
       <div className="contact-done" role="status">
         <h2>Message sent</h2>
-        <p>This is a demo, so nobody will reply. You can <Link className="text-link" to="/demo/admin">read it in the admin panel</Link>.</p>
+        <p>This is a demo, so your message isn’t saved and nobody will reply. You can <Link className="text-link" to="/demo/admin">read it in the demo admin panel</Link>, in this browser.</p>
       </div>
     )
   }

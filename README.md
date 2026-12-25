@@ -33,7 +33,7 @@ With `NODE_ENV=production` the login cookie is only sent over HTTPS (browsers ma
 | `PORT` | Backend port. Default 4000. |
 | `DB_FILE` | Where the database lives. Default `backend/data/shop.db`. Put it on a persistent disk when hosting. |
 | `ADMIN_PASSWORD` | Password for `/admin`, 12 characters or more. The page is off without it. |
-| `SAVE_ORDERS` | Set to `true` to keep orders. Off by default, because the site is a demo. |
+| `SAVE_SUBMISSIONS` | Set to `true` to keep orders, messages and newsletter signups. Off by default, because the site is a demo. |
 | `TRUST_PROXY` | Set to `1` when hosted behind one reverse proxy, so rate limits count visitors separately. |
 
 ## The demo
@@ -42,13 +42,13 @@ With `NODE_ENV=production` the login cookie is only sent over HTTPS (browsers ma
 - `/demo` is the shop as a customer sees it. Checkout can fill in sample details.
 - `/demo/admin` is the shop as its owner sees it. It mixes invented customers with whatever this visitor did, and explains what happened to each order.
 
-The demo admin panel is kept in the visitor's own browser (`frontend/src/demo.js`), so nobody can read what someone else typed. The backend checks and prices each order, but doesn't save it. Accounts, contact messages and newsletter signups are saved, and only `/admin` can read the messages and signups.
+The demo admin panel is kept in the visitor's own browser (`frontend/src/demo.js`), so nobody can read what someone else typed. The backend checks orders, messages and signups, but doesn't save them. Accounts are saved, so that login works.
 
-To run a real shop, set `SAVE_ORDERS=true` and change the demo wording on the pages.
+To run a real shop, set `SAVE_SUBMISSIONS=true` and change the demo wording on the pages.
 
 ## Read orders and messages
 
-No emails are sent, so check the admin page: `/admin`. It lists orders (only if `SAVE_ORDERS` is on), messages and newsletter signups, and lets you mark each order new, confirmed, shipped or cancelled.
+No emails are sent, so check the admin page: `/admin`. With `SAVE_SUBMISSIONS` on, it lists orders, messages and newsletter signups, and lets you mark each order new, confirmed, shipped or cancelled.
 
 It stays off until you set `ADMIN_PASSWORD` (12 characters or more). On Vercel, add it under Settings, Environment Variables, then redeploy. Locally:
 

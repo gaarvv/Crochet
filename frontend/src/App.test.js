@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 import products from './Data/products';
@@ -15,6 +15,8 @@ async function open(path) {
 beforeEach(() => {
   localStorage.clear();
   window.scrollTo = () => Promise.resolve(); // as current Chrome does
+  // jsdom can't measure SVG, which the curved text on the shop's home page needs.
+  Object.assign(window.SVGElement.prototype, { getComputedTextLength: () => 0, getTotalLength: () => 0 });
   requests = [];
   orderResponse = respond(201, { order: { reference: 'CD-TEST', items: [], total: 1998 } });
   global.fetch = async (url, options) => {
@@ -143,4 +145,21 @@ test('an order placed with the sample details appears in the demo admin panel', 
 
   userEvent.click(screen.getByRole('button', { name: 'Reset the demo' }));
   expect(screen.queryByText('CD-MINE')).not.toBeInTheDocument();
+});
+
+test('messages and signups say they aren’t saved, and appear in the demo admin panel', async () => {
+  await open('/contact');
+  userEvent.type(screen.getByLabelText('Message'), 'A whale, please');
+  userEvent.click(screen.getByRole('button', { name: 'Send message' }));
+  expect(await screen.findByText(/isn’t saved/)).toBeInTheDocument();
+  cleanup();
+
+  await open('/demo');
+  userEvent.type(screen.getByLabelText('Email'), 'fan@example.com');
+  userEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
+  userEvent.click(await screen.findByRole('link', { name: 'See it in the demo admin panel' }));
+  userEvent.click(screen.getByRole('button', { name: 'Messages 2' }));
+  expect(screen.getByText('A whale, please')).toBeInTheDocument();
+  userEvent.click(screen.getByRole('button', { name: 'Newsletter 3' }));
+  expect(screen.getByText('fan@example.com')).toBeInTheDocument();
 });

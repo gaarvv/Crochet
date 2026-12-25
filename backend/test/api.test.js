@@ -26,7 +26,7 @@ for (const [name, store] of Object.entries(stores)) describe(name, () => {
   let base;
 
   before(async () => {
-    server = createApp({ store, catalog, adminPassword, saveOrders: true, limitRequests: false }).listen(0);
+    server = createApp({ store, catalog, adminPassword, saveSubmissions: true, limitRequests: false }).listen(0);
     await new Promise((resolve) => server.once('listening', resolve));
     base = `http://localhost:${server.address().port}/api`;
   });
@@ -158,12 +158,12 @@ for (const [name, store] of Object.entries(stores)) describe(name, () => {
   });
 });
 
-test('the demo checks and prices an order without keeping it', async () => {
+test('the demo checks orders, messages and signups without keeping them', async () => {
   for (const makeStore of [() => createSqliteStore(':memory:'), () => createBlobStore(fakeBlob())]) {
     const store = makeStore();
     const server = createApp({ store, catalog, adminPassword }).listen(0);
     await new Promise((resolve) => server.once('listening', resolve));
-    const order = (body) => fetch(`http://localhost:${server.address().port}/api/orders`, {
+    const send = (path, body) => fetch(`http://localhost:${server.address().port}/api${path}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -171,13 +171,20 @@ test('the demo checks and prices an order without keeping it', async () => {
     const { id, sizes, price } = catalog.find((product) => !product.hidden);
     const items = [{ id, size: sizes[0], quantity: 2 }];
 
-    const placed = await order({ customer, items });
+    const placed = await send('/orders', { customer, items });
     assert.equal(placed.status, 201);
     const body = await placed.json();
     assert.match(body.order.reference, /^CD-/);
     assert.equal(body.order.total, price * 2);
-    assert.equal((await order({ customer: {}, items })).status, 400);
-    assert.deepEqual((await store.inbox()).orders, []);
+    assert.equal((await send('/orders', { customer: {}, items })).status, 400);
+
+    const { name, email } = customer;
+    assert.equal((await send('/messages', { name, email, message: 'A whale, please' })).status, 201);
+    assert.equal((await send('/messages', { name, email })).status, 400);
+    assert.equal((await send('/subscribers', { email })).status, 201);
+    assert.equal((await send('/subscribers', { email: 'nope' })).status, 400);
+
+    assert.deepEqual(await store.inbox(), { orders: [], messages: [], subscribers: [] });
     server.close();
   }
 });

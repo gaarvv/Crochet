@@ -21,7 +21,7 @@ export const NewsLetter = () => {
         <p>New pieces and offers, by email.</p>
       </div>
       {done ? (
-        <p className="newsletter-done" role="status">You’re subscribed. <Link className="text-link" to="/demo/admin">See it in the admin panel</Link></p>
+        <p className="newsletter-done" role="status">That worked, but this is a demo, so your email isn’t saved and nothing will be sent. <Link className="text-link" to="/demo/admin">See it in the demo admin panel</Link></p>
       ) : (
         <form onSubmit={onSubmit} noValidate>
           <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
