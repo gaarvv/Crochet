@@ -48,7 +48,7 @@ export const LoginSignup = () => {
     <div className="login">
       <div className="login-panel">
         <h1>{title}</h1>
-        <p className="lead">An account keeps your orders in one place. You can also check out without one.</p>
+        <p className="lead">This is a demo, so please don’t use your real details or a password you use elsewhere. You can also check out without an account.</p>
         <AccountForm key={title} isSignup={isSignup} />
         <p>
           {isSignup ? 'Already have an account? ' : 'New here? '}

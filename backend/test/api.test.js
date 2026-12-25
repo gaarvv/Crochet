@@ -26,7 +26,7 @@ for (const [name, store] of Object.entries(stores)) describe(name, () => {
   let base;
 
   before(async () => {
-    server = createApp({ store, catalog, adminPassword, limitRequests: false }).listen(0);
+    server = createApp({ store, catalog, adminPassword, saveOrders: true, limitRequests: false }).listen(0);
     await new Promise((resolve) => server.once('listening', resolve));
     base = `http://localhost:${server.address().port}/api`;
   });
@@ -156,6 +156,30 @@ for (const [name, store] of Object.entries(stores)) describe(name, () => {
     assert.equal((await set('CD-NOTREAL', 'shipped')).status, 404);
     assert.equal((await set(reference.slice(3), 'shipped')).status, 404);
   });
+});
+
+test('the demo checks and prices an order without keeping it', async () => {
+  for (const makeStore of [() => createSqliteStore(':memory:'), () => createBlobStore(fakeBlob())]) {
+    const store = makeStore();
+    const server = createApp({ store, catalog, adminPassword }).listen(0);
+    await new Promise((resolve) => server.once('listening', resolve));
+    const order = (body) => fetch(`http://localhost:${server.address().port}/api/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const { id, sizes, price } = catalog.find((product) => !product.hidden);
+    const items = [{ id, size: sizes[0], quantity: 2 }];
+
+    const placed = await order({ customer, items });
+    assert.equal(placed.status, 201);
+    const body = await placed.json();
+    assert.match(body.order.reference, /^CD-/);
+    assert.equal(body.order.total, price * 2);
+    assert.equal((await order({ customer: {}, items })).status, 400);
+    assert.deepEqual((await store.inbox()).orders, []);
+    server.close();
+  }
 });
 
 test('the admin side stays off without a long enough password', async () => {

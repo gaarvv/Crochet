@@ -14,7 +14,16 @@ const newReference = () =>
 
 const hasErrors = (errors) => Object.keys(errors).length > 0;
 
-export function createApp({ store, catalog, buildDir, adminPassword = process.env.ADMIN_PASSWORD, limitRequests = true }) {
+// The site is a demo, so orders are checked and priced but not kept, unless
+// SAVE_ORDERS is "true".
+export function createApp({
+  store,
+  catalog,
+  buildDir,
+  adminPassword = process.env.ADMIN_PASSWORD,
+  saveOrders = process.env.SAVE_ORDERS === 'true',
+  limitRequests = true,
+}) {
   const app = express();
   app.disable('x-powered-by');
   // Set TRUST_PROXY=1 when hosting behind one reverse proxy, so rate limits
@@ -75,8 +84,10 @@ export function createApp({ store, catalog, buildDir, adminPassword = process.en
     const { errors, value } = validateOrder(req.body, catalog);
     if (hasErrors(errors)) return res.status(400).json({ errors });
     const reference = newReference();
-    const user = await currentUser(store, req);
-    await store.createOrder({ ...value, reference, userId: user?.id ?? null });
+    if (saveOrders) {
+      const user = await currentUser(store, req);
+      await store.createOrder({ ...value, reference, userId: user?.id ?? null });
+    }
     res.status(201).json({ order: { reference, items: value.items, total: value.total } });
   });
 

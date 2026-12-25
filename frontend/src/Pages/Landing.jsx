@@ -58,7 +58,7 @@ const Garden = ({ children }) => {
 const STEPS = [
   ['A customer checks out', 'The browser sends which pieces, sizes and quantities they chose. It doesn’t send prices.'],
   ['The server checks everything', 'It confirms each piece exists, looks up the real prices and works out the total itself.'],
-  ['The order is saved', 'It gets an order number, which goes back to the customer straight away.'],
+  ['The customer gets an order number', 'A real shop would save the order here. This demo doesn’t, so nobody’s details are kept.'],
   ['The owner sees it', 'The order shows up in the admin panel, ready to confirm, ship or cancel.'],
 ]
 
@@ -115,7 +115,7 @@ export const Landing = () => {
         <h2>How it’s built</h2>
         <p>
           React on the front, with GSAP for the scroll animation. Node and Express behind it, with accounts, hashed
-          passwords, rate limits and automated tests. It runs on Vercel and stores orders in Vercel Blob.
+          passwords, rate limits and automated tests. It runs on Vercel and stores accounts and messages in Vercel Blob.
         </p>
         <Link className="button button-plain" to="/demo">Try demo</Link>
       </footer>

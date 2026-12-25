@@ -92,7 +92,7 @@ export const Checkout = () => {
         <aside className="summary">
           <OrderLines items={lines.map((line) => ({ ...line, name: line.product.name, price: line.product.price }))} />
           <p className="summary-total"><span>Total</span> <span>{formatPrice(total)}</span></p>
-          <p>There’s no payment step. The order goes to the server, then shows up in the admin panel.</p>
+          <p>There’s no payment step. The server checks your order but doesn’t save it, and you can see it in the demo admin panel.</p>
           <button className="button" disabled={sending}>Place order</button>
           <FormError>{errors.items ?? message}</FormError>
         </aside>

@@ -94,7 +94,7 @@ const Orders = ({ orders, onStatus, explain }) => {
   const withStatus = (status) => orders.filter((order) => order.status === status)
   const shown = filter === 'all' ? orders : withStatus(filter)
 
-  if (!orders.length) return <p className="lead">No orders yet. New ones appear here as soon as they’re placed.</p>
+  if (!orders.length) return <p className="lead">No orders saved. The site is a demo, so it checks orders without keeping them.</p>
 
   return (
     <>

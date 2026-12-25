@@ -40,8 +40,8 @@ export const Account = () => {
 
       {orders?.length === 0 && (
         <>
-          <p className="lead">You haven’t ordered anything while logged in.</p>
-          <Link className="button" to="/shop">Shop all pieces</Link>
+          <p className="lead">A real shop would list your past orders here. This demo doesn’t save orders, so yours are only in the demo admin panel, in this browser.</p>
+          <Link className="button" to="/demo/admin">Open the demo admin panel</Link>
         </>
       )}
       {orders?.map((order) => (

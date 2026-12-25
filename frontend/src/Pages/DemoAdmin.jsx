@@ -16,7 +16,7 @@ const Explain = ({ order }) => {
         <li>The browser sent only this, with no prices in it: <code>{sent}</code></li>
         <li>The server checked the address details, and that each piece and size exists.</li>
         <li>It looked up the prices itself, so nobody can edit a price before checking out. It made the total ₹{order.total.toLocaleString('en-IN')}.</li>
-        <li>It saved the order as {order.reference} and sent that number back to the customer.</li>
+        <li>It sent back the order number, {order.reference}. A real shop would also save the order. This demo doesn’t, so this copy is only in your browser.</li>
       </ol>
     </details>
   )
