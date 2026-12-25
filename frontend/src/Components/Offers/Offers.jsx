@@ -5,7 +5,8 @@ import { formatPrice } from '../../config'
 import { findProduct } from '../../Data/products'
 import { gsap, prefersReducedMotion, useGSAP } from '../../motion'
 
-const FEATURED_ID = 49
+// This photo fills half the screen, so pick one that is sharp at 1200 by 1600.
+const FEATURED_ID = 8
 
 export const Offers = () => {
   const product = findProduct(FEATURED_ID)
@@ -27,7 +28,7 @@ export const Offers = () => {
       <div className="offers-text">
         <h2>{product.name}</h2>
         <p>{product.description}</p>
-        <Link className="button" to={`/product/${product.id}`}>See the jumper, <span className="offers-price">{formatPrice(product.price)}</span></Link>
+        <Link className="button" to={`/product/${product.id}`}>See the cardigan, <span className="offers-price">{formatPrice(product.price)}</span></Link>
       </div>
     </section>
   )
