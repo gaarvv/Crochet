@@ -1,0 +1,74 @@
+# crochet.designer
+
+An online shop for handmade crochet clothing. React frontend, Express backend, SQLite database.
+
+## Run it
+
+You need Node 22.13 or newer. Install once:
+
+```bash
+npm install --prefix backend && npm install --prefix frontend
+```
+
+While developing, run these in two terminals, then open http://localhost:3000:
+
+```bash
+npm run dev --prefix backend
+```
+
+```bash
+npm start --prefix frontend
+```
+
+For production, build the frontend and let the backend serve everything on http://localhost:4000:
+
+```bash
+npm run build --prefix frontend && NODE_ENV=production npm start --prefix backend
+```
+
+With `NODE_ENV=production` the login cookie is only sent over HTTPS (browsers make an exception for localhost).
+
+| Variable | Use |
+| --- | --- |
+| `PORT` | Backend port. Default 4000. |
+| `DB_FILE` | Where the database lives. Default `backend/data/shop.db`. Put it on a persistent disk when hosting. |
+| `TRUST_PROXY` | Set to `1` when hosted behind one reverse proxy, so rate limits count visitors separately. |
+
+## Read orders and messages
+
+No emails are sent. This prints orders, messages and newsletter signups:
+
+```bash
+npm run inbox --prefix backend
+```
+
+## Change things
+
+- **Products and prices:** `frontend/src/Data/catalog.json`, with photos in `frontend/src/Components/Assets`. The backend prices orders from the same file, so rebuild the frontend and restart the backend after editing it.
+- **Kids and Toys:** these show a request form until a product lists `"kids"` or `"toys"` in its `categories`.
+- **Social links and currency:** `frontend/src/config.js`.
+- **Colours and type:** the variables at the top of `frontend/src/index.css`.
+
+## How it fits together
+
+- `frontend/src/Context/ShopContext.jsx` holds the cart (saved in the browser) and the signed-in user.
+- `frontend/src/api.js` and `useForm.js` are the only path from a form to the backend.
+- `backend/src/app.js` has the API routes, `validate.js` the input rules, `auth.js` passwords and sessions.
+- The browser sends only product ids, sizes and quantities. The backend looks up the prices.
+
+## Motion
+
+- `frontend/src/motion.js` sets up smooth scrolling (Lenis) and scroll animation (GSAP).
+- `Components/OneSquare` is the granny square that gets crocheted as you scroll. `Components/GrannySquare` does the drawing.
+- `Components/ReactBits` holds three components from React Bits, with their licence.
+- Visitors who ask their device for less motion get a still version.
+
+## Test
+
+```bash
+npm test --prefix backend
+```
+
+```bash
+CI=true npm test --prefix frontend
+```

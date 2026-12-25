@@ -1,0 +1,27 @@
+.category-menu {
+  height: clamp(440px, 88vh, 860px);
+}
+.category-menu .flowing-menu__link {
+  padding: 0 var(--gutter);
+}
+.category-menu .flowing-menu__index {
+  display: none;
+}
+.category-menu .flowing-menu__label {
+  grid-column: 1;
+  overflow: visible;
+}
+.category-menu .flowing-menu__label,
+.category-menu .flowing-menu__part-text {
+  font-family: var(--display);
+  font-weight: 850;
+  letter-spacing: -0.025em;
+}
+.category-menu .flowing-menu__label {
+  font-size: clamp(44px, 56cqh, 150px);
+}
+@media (max-width: 700px) {
+  .category-menu {
+    height: 460px;
+  }
+}

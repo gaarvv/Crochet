@@ -1,0 +1,19 @@
+.yarn-text {
+  overflow: hidden;
+  padding: clamp(56px, 8vw, 120px) 0 clamp(20px, 3vw, 48px);
+}
+.yarn-text .curved-loop-jacket {
+  min-height: 0;
+}
+.yarn-text .curved-loop-svg {
+  font-family: var(--display);
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+/* The text scales with the drawing, so widen the drawing on small screens. */
+@media (max-width: 820px) {
+  .yarn-text .curved-loop-svg {
+    flex: none;
+    width: 200%;
+  }
+}

@@ -1,0 +1,11 @@
+.contact-form {
+  display: grid;
+  gap: 20px;
+  max-width: 520px;
+}
+.contact-form .button {
+  justify-self: start;
+}
+.contact-done p {
+  margin-top: 14px;
+}

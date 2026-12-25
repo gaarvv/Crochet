@@ -1,31 +1,39 @@
-import React, { useState } from 'react'
+import React from 'react'
+import { Link, NavLink } from 'react-router-dom'
 import './Navbar.css'
 import logo from '../Assets/footer_logo.png'
-import cart_icon from '../Assets/cart_icon.png'
-import { Link } from 'react-router-dom'
+import { useShop } from '../../Context/ShopContext'
+
+const LINKS = [
+  ['/shop', 'Shop all'],
+  ['/womens', 'Women'],
+  ['/mens', 'Men'],
+  ['/kids', 'Kids'],
+  ['/toys', 'Toys'],
+]
 
 export const Navbar = () => {
-
-    const [menu, setMenu] = useState("shop");
+  const { count, user } = useShop()
 
   return (
-    <div className='navbar'>
-        <div className="nav-logo">
-            <img className="navLogo" src={logo} alt="" />
-        </div>
-        <ul className="nav-menu">
-            <li onClick={()=>{setMenu("shop")}}><Link style={{textDecoration:'none'}} to='/'>Shop</Link>{menu === "shop"?<hr/>:<></>}</li>
-            <li onClick={()=>{setMenu("mens")}}><Link style={{textDecoration:'none'}} to='/mens'>Men</Link>{menu === "mens"?<hr/>:<></>}</li>
-            <li onClick={()=>{setMenu("womens")}}><Link style={{textDecoration:'none'}} to='/womens'>Women</Link>{menu === "womens"?<hr/>:<></>}</li>
-            <li onClick={()=>{setMenu("kids")}}><Link style={{textDecoration:'none'}} to='/kids'>Kids</Link>{menu === "kids"?<hr/>:<></>}</li>
-            <li onClick={()=>{setMenu("toys")}}><Link style={{textDecoration:'none'}} to='toys'>Toys</Link>{menu === "toys"?<hr/>:<></>}</li>
+    <header className="navbar">
+      <Link className="nav-logo" to="/">
+        <img src={logo} alt="crochet.designer, home" />
+      </Link>
+      <nav className="nav-menu" aria-label="Main">
+        <ul>
+          {LINKS.map(([to, label]) => (
+            <li key={to}><NavLink to={to}>{label}</NavLink></li>
+          ))}
         </ul>
-        <div className="nav-login-cart">
-            <Link to='/login'><button>Login</button></Link>
-            <Link to='/cart'><img className="navLogoCart" src={cart_icon} alt="" /></Link>
-            <div className="nav-cart-count">0</div>
-        </div>
-    </div>
-  );
+      </nav>
+      <div className="nav-login-cart">
+        {user ? <NavLink to="/account">Account</NavLink> : <NavLink to="/login">Log in</NavLink>}
+        <NavLink to="/cart" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
+          Cart<span className="nav-cart-count">{count}</span>
+        </NavLink>
+      </div>
+    </header>
+  )
 }
 export default Navbar

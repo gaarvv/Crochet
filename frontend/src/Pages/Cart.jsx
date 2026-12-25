@@ -1,8 +1,67 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
+import './Cart.css'
+import { formatPrice } from '../config'
+import { MAX_QUANTITY, useShop } from '../Context/ShopContext'
+import usePageTitle from '../usePageTitle'
+
+const QUANTITIES = Array.from({ length: MAX_QUANTITY }, (_, i) => i + 1)
+
+const CartLine = ({ line }) => {
+  const { setQuantity, removeFromCart } = useShop()
+  const { product, size, quantity } = line
+
+  return (
+    <li className="cart-line">
+      <Link to={`/product/${product.id}`} tabIndex={-1} aria-hidden="true"><img src={product.image} alt="" /></Link>
+      <div>
+        <h2><Link to={`/product/${product.id}`}>{product.name}</Link></h2>
+        <p>{size === 'One size' ? size : `Size ${size}`}</p>
+        <div className="cart-controls">
+          <label>
+            Quantity{' '}
+            <select value={quantity} onChange={(event) => setQuantity(product.id, size, Number(event.target.value))}>
+              {QUANTITIES.map((n) => <option key={n}>{n}</option>)}
+            </select>
+          </label>
+          <button className="text-button" onClick={() => removeFromCart(product.id, size)}>
+            Remove<span className="visually-hidden"> {product.name}, {size}</span>
+          </button>
+        </div>
+      </div>
+      <p className="cart-line-total">{formatPrice(product.price * quantity)}</p>
+    </li>
+  )
+}
 
 export const Cart = () => {
+  usePageTitle('Cart')
+  const { lines, total } = useShop()
+
+  if (lines.length === 0) {
+    return (
+      <div className="page cart-empty">
+        <h1>Your cart is empty</h1>
+        <p className="lead">Pieces you add will wait here, even if you close the page.</p>
+        <Link className="button" to="/shop">Shop all pieces</Link>
+      </div>
+    )
+  }
+
   return (
-    <div></div>
+    <div className="page">
+      <h1>Cart</h1>
+      <div className="cart">
+        <ul>
+          {lines.map((line) => <CartLine key={`${line.id}-${line.size}`} line={line} />)}
+        </ul>
+        <aside className="summary">
+          <p className="summary-total"><span>Total</span> <span>{formatPrice(total)}</span></p>
+          <p>Delivery isn’t included. We’ll confirm the cost with you before you pay.</p>
+          <Link className="button" to="/checkout">Check out</Link>
+        </aside>
+      </div>
+    </div>
   )
 }
 export default Cart

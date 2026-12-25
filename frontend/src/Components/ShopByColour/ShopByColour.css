@@ -1,0 +1,28 @@
+.by-colour {
+  padding-top: var(--section);
+}
+.by-colour ul {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 24px clamp(10px, 1.4vw, 20px);
+  margin-top: 36px;
+}
+.by-colour a {
+  display: block;
+  text-decoration: none;
+  text-transform: capitalize;
+}
+.by-colour a:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.by-colour svg {
+  height: auto;
+  aspect-ratio: 1;
+  margin-bottom: 8px;
+}
+@media (max-width: 1000px) {
+  .by-colour ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

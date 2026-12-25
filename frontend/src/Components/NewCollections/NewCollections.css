@@ -1,31 +1,60 @@
-.new-collections{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 100px;
+.new-collections {
+  padding: var(--section) 0;
 }
-.new-collections h1{
-    color: #171717;
-    font-size: 50px;
-    font-weight: 600;
+.new-collections-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 40px;
+  padding: 0 var(--gutter);
 }
-.new-collections-item{
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    margin-top: 20px;
-    justify-content: space-evenly;
-    gap: 20px;
+.new-collections-head h2 {
+  font-size: clamp(2.75rem, 7.4vw, 7rem);
 }
-.new-collections-item img{
-    height: 470px;
-    width: 100%;
+.new-collections-head div {
+  display: flex;
+  gap: 8px;
 }
-.new-collections hr{
-    width: 200px;
-    height: 4px;
-    border-radius: 10px;
-    background: #283618;
+.new-collections-head button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 2px solid var(--bottle);
+  border-radius: 50%;
+  background: none;
+  color: var(--bottle);
+}
+.new-collections-head button:hover {
+  background: var(--bottle);
+  color: #fff;
+}
+.new-collections-head svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.new-collections-rail {
+  position: relative; /* keeps hidden price labels inside the scroll area */
+  display: flex;
+  gap: clamp(14px, 1.8vw, 28px);
+  overflow-x: auto;
+  padding: 4px var(--gutter) 24px;
+  scroll-padding-left: var(--gutter);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.new-collections-rail li {
+  flex: none;
+  width: clamp(240px, 28vw, 460px);
+  scroll-snap-align: start;
+}
+@media (max-width: 600px) {
+  .new-collections-head div {
+    display: none;
+  }
 }

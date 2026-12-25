@@ -1,56 +1,64 @@
-.footer{
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 30px;
-    background: linear-gradient(180deg ,#f8eeb1, #bdd8bb 80%);
+.footer {
+  position: relative;
+  padding: 64px var(--gutter) 32px;
+  background: var(--bottle);
+  color: #e6f0e4;
 }
-.footer-logo{
-    display: flex;
-    align-items: center;
-    gap: 20px;
+/* A shell-stitch edge, like the hem on a crochet top. */
+.footer::before {
+  content: '';
+  position: absolute;
+  inset: -21px 0 auto;
+  height: 22px;
+  background: radial-gradient(circle at 50% 100%, var(--bottle) 21px, transparent 21.5px) center top / 42px 22px repeat-x;
 }
-.footer-logo p{
-    color: #383838;
-    font-size: 46px;
-    font-weight: 700;
+.footer-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px clamp(48px, 9vw, 140px);
 }
-.footer-links{
-    display: flex;
-    list-style: none;
-    gap: 50px;
-    color: #252525;
-    font-size: 20px;
-
+.footer-logo {
+  margin-right: auto;
 }
-.footer-links li{
-    cursor: pointer;
+.footer-logo img {
+  width: 190px;
+  filter: brightness(0) invert(1);
 }
-.footer-social-icons{
-    display: flex;
-    gap: 20px;
+.footer li + li {
+  margin-top: 8px;
 }
-.footer-icons-container{
-    padding: 10px;
-    padding-bottom: 6px;
-    background: #fbfbfb;
-    border: 1px solid #ebebeb;
+.footer nav a {
+  text-decoration: none;
 }
-.footer-copyright{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
+.footer nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer :focus-visible {
+  outline-color: var(--butter);
+}
+.footer-social {
+  display: flex;
+  gap: 12px;
+}
+.footer-social li + li {
+  margin-top: 0;
+}
+.footer-social a {
+  display: block;
+  padding: 6px;
+  border-radius: 8px;
+  background: #fff;
+}
+.footer-social img {
+  width: 28px;
+}
+.footer-copyright {
+  margin-top: 56px;
+  font-size: 0.9375rem;
+}
+@media (max-width: 700px) {
+  .footer-logo {
     width: 100%;
-    margin-bottom: 30px;
-    color: #1a1a1a;
-    font-size: 20px;
-}
-.footer-copyright hr{
-    width: 80%;
-    border: none;
-    border-radius: 10px;
-    height: 3px;
-    background: #c7c7c7;
+  }
 }

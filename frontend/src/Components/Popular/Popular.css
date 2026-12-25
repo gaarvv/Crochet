@@ -1,31 +1,15 @@
-.popular{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    height: 90vh;
+.popular h2 {
+  margin-bottom: 44px;
+  font-size: clamp(2.75rem, 7.4vw, 7rem);
 }
-.popular h1{
-    color: #171717;
-    font-size: 50px;
-    font-weight: 600;
+@media (min-width: 1001px) {
+  .popular .item:nth-child(even) {
+    margin-top: 88px;
+  }
 }
-.popular-item{
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    margin-top: 20px;
-    justify-content: space-evenly;
-    gap:20px;
-}
-.popular-item img{
-    height: 450px;
-    width: 100%;
-}
-.popular hr{
-    width: 200px;
-    height: 1px;
-    border-radius: 10px;
-    background: #283618;
+/* Four pieces leave a gap in a three-column grid, so skip that step. */
+@media (max-width: 1000px) {
+  .popular .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

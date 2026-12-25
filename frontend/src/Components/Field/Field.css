@@ -1,0 +1,46 @@
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1.5px solid #7f9488;
+  border-radius: 10px;
+  background: #fff;
+}
+.field textarea {
+  display: block;
+  min-height: 130px;
+  resize: vertical;
+}
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--bottle);
+  outline: 2px solid var(--bottle);
+  outline-offset: 0;
+}
+.field [aria-invalid] {
+  border-color: var(--berry);
+}
+.field-hint {
+  margin: -4px 0 8px;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+.field-error,
+.form-error {
+  color: var(--berry);
+  font-weight: 550;
+}
+.field-error {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+}
+.form-error:empty {
+  display: none;
+}

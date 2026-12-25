@@ -1,0 +1,100 @@
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: clamp(28px, 5vw, 88px);
+  padding-right: var(--gutter);
+}
+.product-photo {
+  width: 100%;
+  height: 100%;
+  max-height: 860px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--sage);
+}
+.product-info {
+  align-self: center;
+  max-width: 500px;
+  padding: 40px 0;
+}
+.product-info h1 {
+  font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+}
+.product-info .price {
+  margin-top: 18px;
+  font-size: 1.5rem;
+}
+.product-description {
+  margin-top: 20px;
+  font-size: 1.1875rem;
+}
+.sizes {
+  margin: 32px 0;
+  border: 0;
+}
+.sizes legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 600;
+}
+.sizes div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sizes label {
+  position: relative;
+}
+.sizes label span {
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid #7f9488;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sizes label span:hover {
+  background: #e6f0e4;
+}
+.sizes input:checked + span {
+  border-color: var(--bottle);
+  background: var(--bottle);
+  color: #fff;
+}
+.sizes input:focus-visible + span {
+  outline: 3px solid var(--bottle);
+  outline-offset: 3px;
+}
+.product-info .button {
+  width: 100%;
+}
+.product-added {
+  min-height: 1.55em;
+  margin-top: 14px;
+  font-weight: 600;
+}
+.product-custom {
+  margin-top: 14px;
+  color: var(--ink-soft);
+}
+.product-related h2 {
+  margin-bottom: 36px;
+}
+@media (max-width: 1000px) {
+  .product-related .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .product {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+  .product-info {
+    padding: 28px var(--gutter) 0;
+  }
+}

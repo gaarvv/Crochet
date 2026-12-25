@@ -1,27 +1,56 @@
-.item{
-    width: 350px;
+.item {
+  display: block;
+  text-decoration: none;
 }
-.item p{
-    text-align: center;
-    margin: 6px 0px;
+.item-photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 14px;
+  background: var(--sage);
 }
-.item-prices{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 15px;
+.item-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.itemp-price-new{
-    color:374151;
-    font-size:18px;
-    font-weight: 600;
+/* On hover the photo gains a shell-stitch hem, matching the footer. */
+.item-photo::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 15px;
+  background: radial-gradient(circle at 50% 100%, #fff 13.5px, transparent 14px) center bottom / 28px 14px repeat-x;
+  transform: translateY(100%);
 }
-.item-price-old{
-    color: #8c8c8c;
-    font: 500 18px;
-    text-decoration: line-through;
+.item:hover .item-photo::after,
+.item:focus-visible .item-photo::after {
+  transform: none;
 }
-.item:hover{
+@media (prefers-reduced-motion: no-preference) {
+  .item-photo img {
+    transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .item-photo::after {
+    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .item:hover .item-photo img {
     transform: scale(1.05);
-    transition: 0.6s;
+  }
+}
+.item:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.price {
+  display: flex;
+  gap: 10px;
+  margin-top: 2px;
+}
+.price s {
+  color: var(--ink-soft);
+}
+.price-sale {
+  color: var(--berry);
+  font-weight: 650;
 }
