@@ -1,8 +1,9 @@
 import catalog from './catalog.json';
 
 // catalog.json is shared with the backend, which uses it to price orders.
-// Here each entry's image file name is swapped for its bundled URL.
-const products = catalog.map((product) => ({
+// Here each entry's image file name is swapped for its bundled URL. Entries
+// marked "hidden" are left out of the shop, and the backend refuses them.
+const products = catalog.filter((product) => !product.hidden).map((product) => ({
   ...product,
   image: require(`../Components/Assets/${product.image}`),
 }));

@@ -8,7 +8,7 @@ const photos = (...ids) => ids.map((id) => findProduct(id).image)
 
 const ITEMS = [
   { text: 'Women', link: '/womens', images: photos(8, 46, 5, 12) },
-  { text: 'Men', link: '/mens', images: photos(15, 22, 9, 1) },
+  { text: 'Men', link: '/mens', images: photos(17, 22, 9, 1) },
   { text: 'Kids', link: '/kids', marquee: 'Ask for a small one' },
   { text: 'Toys', link: '/toys', marquee: 'Tell us the animal' },
 ]

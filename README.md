@@ -62,6 +62,7 @@ The project is linked to Vercel: pushing to `main` updates the live site. `verce
 ## Change things
 
 - **Products and prices:** `frontend/src/Data/catalog.json`, with photos in `frontend/src/Components/Assets`. The backend prices orders from the same file, so rebuild the frontend and restart the backend after editing it.
+- **Hide a product:** add `"hidden": true` to it in `catalog.json`. It leaves the shop and can't be ordered. Products 15, 30, 36, 41, 44 and 48 are hidden until they have sharper photos.
 - **Kids and Toys:** these show a request form until a product lists `"kids"` or `"toys"` in its `categories`.
 - **Social links and currency:** `frontend/src/config.js`.
 - **Colours and type:** the variables at the top of `frontend/src/index.css`.

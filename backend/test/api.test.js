@@ -81,7 +81,9 @@ for (const [name, store] of Object.entries(stores)) describe(name, () => {
 
   test('orders with bad lines or missing details are refused', async () => {
     const good = { id: catalog[0].id, size: catalog[0].sizes[0], quantity: 1 };
-    const bad = [{ ...good, id: 9999 }, { ...good, size: 'XXXL' }, { ...good, quantity: -1 }, { ...good, quantity: 1.5 }, null];
+    const hidden = { ...catalog[0], id: 9998, hidden: true };
+    catalog.push(hidden);
+    const bad = [{ ...good, id: 9999 }, { ...good, id: hidden.id, size: hidden.sizes[0] }, { ...good, size: 'XXXL' }, { ...good, quantity: -1 }, { ...good, quantity: 1.5 }, null];
     for (const line of bad) {
       const res = await call('POST', '/orders', { customer, items: [line] });
       assert.equal(res.status, 400);

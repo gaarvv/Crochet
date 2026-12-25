@@ -69,7 +69,7 @@ export function validateOrder(body, catalog) {
   const lines = Array.isArray(body.items) ? body.items.slice(0, 50) : [];
   const items = [];
   for (const line of lines) {
-    const product = catalog.find((entry) => entry.id === line?.id);
+    const product = catalog.find((entry) => entry.id === line?.id && !entry.hidden);
     const quantity = line?.quantity;
     if (!product || !product.sizes.includes(line.size) || !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
       errors.items = 'Something in your cart is no longer available. Remove it and try again.';
