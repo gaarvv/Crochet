@@ -6,6 +6,7 @@ import Field, { FormError } from '../Components/Field/Field'
 import { FlowerSquare } from '../Components/PixelFlower/PixelFlower'
 import { useShop } from '../Context/ShopContext'
 import { COLOURS } from '../Data/products'
+import { clean, validateLogin, validateSignup } from '../shared/validate'
 import useForm from '../useForm'
 import usePageTitle from '../usePageTitle'
 
@@ -13,14 +14,14 @@ const WALL = ['green', 'pink', 'blue', 'yellow', 'purple', 'red', 'cream', 'blue
 
 const AccountForm = ({ isSignup }) => {
   const { setUser } = useShop()
-  const { errors, message, sending, onSubmit } = useForm(async (fields) => {
+  const { errors, message, sending, form } = useForm(async (fields) => {
     const { user } = await api(isSignup ? '/signup' : '/login', fields)
     setUser(user)
-  })
+  }, isSignup ? validateSignup : validateLogin)
 
   return (
-    <form className="login-form" onSubmit={onSubmit} noValidate>
-      {isSignup && <Field label="Name" name="name" autoComplete="name" error={errors.name} />}
+    <form className="login-form" {...form}>
+      {isSignup && <Field label="Name" name="name" autoComplete="name" maxLength={80} clean={clean.name} error={errors.name} />}
       <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
       <Field
         label="Password"

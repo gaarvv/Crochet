@@ -40,12 +40,10 @@
   gap: 10px 22px;
   margin-top: 18px;
 }
-.cart-controls select {
-  height: 44px;
-  margin-left: 6px;
-  padding: 0 10px;
-  border: 2px solid var(--edge);
-  background: #fff;
+.cart-quantity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .cart-line-total {
   font-weight: 650;

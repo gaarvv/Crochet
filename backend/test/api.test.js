@@ -94,6 +94,38 @@ for (const [name, store] of Object.entries(stores)) describe(name, () => {
     assert.ok(noPhone.body.errors.phone);
   });
 
+  test('details that make no sense are refused', async () => {
+    const items = [{ id: catalog[0].id, size: catalog[0].sizes[0], quantity: 1 }];
+    const bad = {
+      name: ['12345', 'a', 'aaaaaa', '<b>Asha</b>', { a: 1 }],
+      email: ['asha', 'a@b', 'a..b@example.com', 'a@-example.com', 'a b@example.com'],
+      phone: ['12345', '1234567890', '9999999999', '98765432101', 'call me'],
+      address: ['x', '12345678', 'aaaaaaaaaa'],
+      city: ['411001', 'x', '???'],
+      pincode: ['000000', '111111', '41100', '011001', 'abcdef'],
+    };
+    for (const [field, values] of Object.entries(bad)) for (const value of values) {
+      const res = await call('POST', '/orders', { customer: { ...customer, [field]: value }, items });
+      assert.deepEqual(Object.keys(res.body.errors ?? {}), [field], `${field}: ${JSON.stringify(value)}`);
+    }
+  });
+
+  test('real details are accepted, however they are written', async () => {
+    const items = [{ id: catalog[0].id, size: catalog[0].sizes[0], quantity: 1 }];
+    const good = {
+      name: ['Asha', 'Zoë O’Brien-Rao', 'आशा राव', 'Dr. A. P. J. Kalam', 'Ng'],
+      email: ['a.b+shop@mail.example.co.in', 'ASHA@example.com'],
+      phone: ['+91 98765 43210', '098765-43210', '91 9876543210', '9876543210'],
+      address: ['12 MG Road', 'Flat 1111, Rose Tower'],
+      city: ['Pune', 'St. Thomas’ Mount', 'पुणे'],
+      pincode: ['302 001', '110001'],
+    };
+    for (const [field, values] of Object.entries(good)) for (const value of values) {
+      const res = await call('POST', '/orders', { customer: { ...customer, [field]: value }, items });
+      assert.equal(res.status, 201, `${field}: ${value} ${JSON.stringify(res.body)}`);
+    }
+  });
+
   test('people see their own orders and nobody else’s', async () => {
     const mine = await call('POST', '/signup', account('mine@example.com'));
     const other = await call('POST', '/signup', account('other@example.com'));
@@ -105,14 +137,14 @@ for (const [name, store] of Object.entries(stores)) describe(name, () => {
   });
 
   test('messages and newsletter signups are stored', async () => {
-    assert.equal((await call('POST', '/messages', { name: 'Asha', email: 'a@example.com', topic: 'Toys', message: 'A whale?' })).status, 201);
+    assert.equal((await call('POST', '/messages', { name: 'Asha', email: 'a@example.com', topic: 'Toys', message: 'A whale, please' })).status, 201);
     assert.ok((await call('POST', '/messages', { name: 'Asha', email: 'a@example.com' })).body.errors.message);
     await call('POST', '/subscribers', { email: 'news@example.com' });
     assert.equal((await call('POST', '/subscribers', { email: 'news@example.com' })).status, 201);
     assert.equal((await call('POST', '/subscribers', { email: 'nope' })).status, 400);
     const inbox = await store.inbox();
     assert.equal(inbox.subscribers.length, 1);
-    assert.equal(inbox.messages[0].message, 'A whale?');
+    assert.equal(inbox.messages[0].message, 'A whale, please');
     assert.ok(inbox.orders.length > 0);
   });
 

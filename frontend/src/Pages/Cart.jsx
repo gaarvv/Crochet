@@ -1,15 +1,17 @@
-import React from 'react'
+import React, { useId } from 'react'
 import { Link } from 'react-router-dom'
 import './Cart.css'
+import Select from '../Components/Select/Select'
 import { formatPrice } from '../config'
 import { MAX_QUANTITY, useShop } from '../Context/ShopContext'
 import usePageTitle from '../usePageTitle'
 
-const QUANTITIES = Array.from({ length: MAX_QUANTITY }, (_, i) => i + 1)
+const QUANTITIES = Array.from({ length: MAX_QUANTITY }, (_, i) => [i + 1, i + 1])
 
 const CartLine = ({ line }) => {
   const { setQuantity, removeFromCart } = useShop()
   const { product, size, quantity } = line
+  const id = useId()
 
   return (
     <li className="cart-line">
@@ -18,12 +20,10 @@ const CartLine = ({ line }) => {
         <h2><Link to={`/product/${product.id}`}>{product.name}</Link></h2>
         <p>{size === 'One size' ? size : `Size ${size}`}</p>
         <div className="cart-controls">
-          <label>
-            Quantity{' '}
-            <select value={quantity} onChange={(event) => setQuantity(product.id, size, Number(event.target.value))}>
-              {QUANTITIES.map((n) => <option key={n}>{n}</option>)}
-            </select>
-          </label>
+          <div className="cart-quantity">
+            <label htmlFor={id}>Quantity</label>
+            <Select id={id} value={quantity} options={QUANTITIES} onChange={(next) => setQuantity(product.id, size, next)} />
+          </div>
           <button className="text-button" onClick={() => removeFromCart(product.id, size)}>
             Remove<span className="visually-hidden"> {product.name}, {size}</span>
           </button>

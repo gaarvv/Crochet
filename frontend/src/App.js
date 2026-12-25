@@ -50,6 +50,7 @@ function App() {
         <Routes>
           <Route element={<Main />}>
             <Route path="/" element={<Landing />} />
+            <Route path="/admin" element={<Admin />} />
           </Route>
           <Route element={<><DemoBar /><Main /></>}>
             <Route path="/demo/admin" element={<DemoAdmin />} />
@@ -66,7 +67,6 @@ function App() {
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/login" element={<LoginSignup />} />
             <Route path="/account" element={<Account />} />
-            <Route path="/admin" element={<Admin />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="*" element={<NotFound />} />
           </Route>

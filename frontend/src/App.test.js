@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 import products from './Data/products';
@@ -10,6 +10,12 @@ let orderResponse;
 async function open(path) {
   window.history.pushState({}, '', path);
   await act(async () => { render(<App />); });
+}
+
+// Uses one of the site's own dropdowns.
+function pick(dropdown, option) {
+  userEvent.click(dropdown);
+  userEvent.click(screen.getByRole('option', { name: option }));
 }
 
 beforeEach(() => {
@@ -46,7 +52,7 @@ test('category pages show their pieces and filters narrow them', async () => {
 
 test('a category with no pieces offers a request form', async () => {
   await open('/toys');
-  expect(screen.getByRole('combobox')).toHaveValue('Toys');
+  expect(screen.getByRole('combobox')).toHaveTextContent('Toys');
   expect(screen.getByRole('button', { name: 'Send message' })).toBeInTheDocument();
 });
 
@@ -59,16 +65,46 @@ test('adding to the cart needs a size, and quantity changes the total', async ()
   userEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
   userEvent.click(screen.getByRole('link', { name: 'Go to cart' }));
 
-  userEvent.selectOptions(screen.getByLabelText(/Quantity/), '3');
+  pick(screen.getByLabelText('Quantity'), '3');
   expect(within(screen.getByRole('complementary')).getByText('₹5,997')).toBeInTheDocument();
   userEvent.click(screen.getByRole('button', { name: /Remove/ }));
   expect(screen.getByRole('heading', { name: 'Your cart is empty' })).toBeInTheDocument();
 });
 
+test('a dropdown works from the keyboard', async () => {
+  await open('/shop');
+  const sort = screen.getByLabelText('Sort by');
+  sort.focus();
+  userEvent.keyboard('{arrowdown}{arrowdown}{enter}');
+  expect(window.location.search).toMatch(/^\?sort=/);
+  expect(sort).toHaveAttribute('aria-expanded', 'false');
+  expect(sort).toHaveFocus();
+});
+
+test('checkout refuses details that make no sense, without asking the server', async () => {
+  localStorage.setItem('crochet-cart', JSON.stringify([{ id: 1, size: 'One size', quantity: 1 }]));
+  await open('/checkout');
+  const type = (label, text) => userEvent.type(screen.getByLabelText(label), text);
+  type('Full name', '12345');
+  expect(screen.getByLabelText('Full name')).toHaveValue('');
+  type('Phone', '1111111111');
+  type('PIN code', '0123456789');
+  expect(screen.getByLabelText('PIN code')).toHaveValue('012345');
+  userEvent.click(screen.getByRole('button', { name: 'Place order' }));
+  expect(await screen.findByText('Enter your name.')).toBeInTheDocument();
+  expect(screen.getByLabelText('Full name')).toHaveFocus();
+  expect(screen.getByText(/10-digit mobile number/)).toBeInTheDocument();
+  expect(screen.getByText(/6-digit PIN code/)).toBeInTheDocument();
+  expect(requests).toHaveLength(0);
+
+  type('Full name', 'Asha Rao');
+  expect(screen.queryByText('Enter your name.')).not.toBeInTheDocument();
+});
+
 test('checkout sends the order, then empties the cart', async () => {
   localStorage.setItem('crochet-cart', JSON.stringify([{ id: 1, size: 'One size', quantity: 2 }]));
   await open('/checkout');
-  userEvent.type(screen.getByLabelText('Email'), 'buyer@example.com');
+  userEvent.click(screen.getByRole('button', { name: 'Fill in sample details' }));
   userEvent.click(screen.getByRole('button', { name: 'Place order' }));
   expect(await screen.findByText('CD-TEST')).toBeInTheDocument();
   expect(requests[0][1].items).toEqual([{ id: 1, size: 'One size', quantity: 2 }]);
@@ -79,6 +115,7 @@ test('a refused order keeps the cart and shows what to fix', async () => {
   orderResponse = respond(400, { errors: { phone: 'Enter a phone number.' } });
   localStorage.setItem('crochet-cart', JSON.stringify([{ id: 1, size: 'One size', quantity: 1 }]));
   await open('/checkout');
+  userEvent.click(screen.getByRole('button', { name: 'Fill in sample details' }));
   userEvent.click(screen.getByRole('button', { name: 'Place order' }));
   expect(await screen.findByText('Enter a phone number.')).toBeInTheDocument();
   expect(screen.getByLabelText('Phone')).toHaveFocus();
@@ -107,12 +144,13 @@ test('the admin page asks for a password, then lists orders and saves a new stat
     if (url.endsWith('/status')) return respond(200, { status: 'shipped' });
     return respond(200, { user: null });
   };
-  await open('/admin');
+  await open('/admin?view=orders');
   userEvent.type(await screen.findByLabelText('Password'), 'a long password');
   userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Log in' }));
-  expect(await screen.findByText('Gift wrap')).toBeInTheDocument();
+  userEvent.click(await screen.findByRole('button', { name: 'Details of CD-ADMIN' }));
+  expect(screen.getByText('Gift wrap')).toBeInTheDocument();
 
-  userEvent.selectOptions(screen.getByLabelText('Status'), 'shipped');
+  pick(screen.getByLabelText('Status of CD-ADMIN'), 'Shipped');
   expect(await screen.findByRole('button', { name: 'Shipped 1' })).toBeInTheDocument();
   expect(requests).toContainEqual(['/api/admin/orders/CD-ADMIN/status', { status: 'shipped' }]);
   userEvent.click(screen.getByRole('button', { name: 'New 0' }));
@@ -123,7 +161,7 @@ test('the front page leads to the shop and to the admin panel', async () => {
   await open('/');
   for (const link of screen.getAllByRole('link', { name: 'Try demo' })) expect(link).toHaveAttribute('href', '/demo');
   userEvent.click(screen.getByRole('link', { name: 'Open the admin panel' }));
-  expect(screen.getByRole('heading', { level: 1, name: 'Admin panel' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
 });
 
 test('an order placed with the sample details appears in the demo admin panel', async () => {
@@ -140,8 +178,12 @@ test('an order placed with the sample details appears in the demo admin panel', 
   const order = screen.getAllByRole('listitem').find((item) => item.textContent.startsWith('CD-MINE'));
   expect(order).toHaveTextContent('from you');
   expect(order).toHaveTextContent('Marigold Example');
-  userEvent.selectOptions(within(order).getByLabelText('Status'), 'shipped');
-  expect(await screen.findByRole('button', { name: 'Shipped 2' })).toBeInTheDocument();
+  const shipped = () => Number(screen.getByRole('button', { name: /^Shipped/ }).textContent.match(/\d+/)[0]);
+  const before = shipped();
+  pick(within(order).getByLabelText('Status of CD-MINE'), 'Shipped');
+  await waitFor(() => expect(shipped()).toBe(before + 1));
+  expect(order).toBeInTheDocument();
+  expect(screen.getByText('CD-MINE')).toBeInTheDocument();
 
   userEvent.click(screen.getByRole('button', { name: 'Reset the demo' }));
   expect(screen.queryByText('CD-MINE')).not.toBeInTheDocument();
@@ -149,6 +191,8 @@ test('an order placed with the sample details appears in the demo admin panel', 
 
 test('messages and signups say they aren’t saved, and appear in the demo admin panel', async () => {
   await open('/contact');
+  userEvent.type(screen.getByLabelText('Name'), 'Asha Rao');
+  userEvent.type(screen.getByLabelText('Email'), 'asha@example.com');
   userEvent.type(screen.getByLabelText('Message'), 'A whale, please');
   userEvent.click(screen.getByRole('button', { name: 'Send message' }));
   expect(await screen.findByText(/isn’t saved/)).toBeInTheDocument();
@@ -158,8 +202,8 @@ test('messages and signups say they aren’t saved, and appear in the demo admin
   userEvent.type(screen.getByLabelText('Email'), 'fan@example.com');
   userEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
   userEvent.click(await screen.findByRole('link', { name: 'See it in the demo admin panel' }));
-  userEvent.click(screen.getByRole('button', { name: 'Messages 2' }));
+  userEvent.click(screen.getByRole('button', { name: /^Messages/ }));
   expect(screen.getByText('A whale, please')).toBeInTheDocument();
-  userEvent.click(screen.getByRole('button', { name: 'Newsletter 3' }));
+  userEvent.click(screen.getByRole('button', { name: 'Newsletter' }));
   expect(screen.getByText('fan@example.com')).toBeInTheDocument();
 });

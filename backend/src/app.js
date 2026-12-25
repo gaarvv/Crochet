@@ -5,7 +5,7 @@ import express from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { createAdmin } from './admin.js';
 import { DUMMY_HASH, checkPassword, currentUser, endSession, hashPassword, startSession } from './auth.js';
-import { validateEmail, validateMessage, validateOrder, validateSignup } from './validate.js';
+import { validateEmail, validateMessage, validateOrder, validateSignup } from '../../frontend/src/shared/validate.js';
 
 // No 0/O or 1/I, so a reference can be read out over the phone.
 const REFERENCE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';

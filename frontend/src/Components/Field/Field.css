@@ -4,8 +4,7 @@
   font-weight: 600;
 }
 .field input,
-.field textarea,
-.field select {
+.field textarea {
   width: 100%;
   padding: 13px 15px;
   border: 2px solid var(--edge);
@@ -17,14 +16,14 @@
   resize: vertical;
 }
 .field input:focus,
-.field textarea:focus,
-.field select:focus {
+.field textarea:focus {
   border-color: var(--accent);
   outline: 2px solid var(--accent);
   outline-offset: 0;
 }
 .field [aria-invalid] {
   border-color: var(--berry);
+  background: #fff0f5;
 }
 .field-hint {
   margin: -4px 0 8px;

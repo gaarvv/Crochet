@@ -4,19 +4,18 @@ import './ContactForm.css'
 import { api } from '../../api'
 import { useShop } from '../../Context/ShopContext'
 import { addToDemo } from '../../demo'
+import { TOPICS, clean, validateMessage } from '../../shared/validate'
 import useForm from '../../useForm'
 import Field, { FormError } from '../Field/Field'
-
-const TOPICS = ['Custom clothing', 'Kids', 'Toys', 'An order I placed', 'Something else']
 
 export const ContactForm = ({ topic = TOPICS[0], messageLabel = 'Message', messageHint }) => {
   const { user } = useShop()
   const [done, setDone] = useState(false)
-  const { errors, message, sending, onSubmit } = useForm(async (fields) => {
+  const { errors, message, sending, form } = useForm(async (fields) => {
     await api('/messages', fields)
     addToDemo('messages', fields)
     setDone(true)
-  })
+  }, validateMessage)
 
   if (done) {
     return (
@@ -29,13 +28,11 @@ export const ContactForm = ({ topic = TOPICS[0], messageLabel = 'Message', messa
 
   return (
     // The key refills name and email once we know who is signed in.
-    <form className="contact-form" key={user?.id} onSubmit={onSubmit} noValidate>
-      <Field label="Name" name="name" autoComplete="name" defaultValue={user?.name} error={errors.name} />
+    <form className="contact-form" key={user?.id} {...form}>
+      <Field label="Name" name="name" autoComplete="name" defaultValue={user?.name} maxLength={80} clean={clean.name} error={errors.name} />
       <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={user?.email} error={errors.email} />
-      <Field label="What’s it about?" name="topic" as="select" defaultValue={topic}>
-        {TOPICS.map((option) => <option key={option}>{option}</option>)}
-      </Field>
-      <Field label={messageLabel} hint={messageHint} name="message" as="textarea" error={errors.message} />
+      <Field label="What’s it about?" name="topic" options={TOPICS.map((option) => [option, option])} defaultValue={topic} />
+      <Field label={messageLabel} hint={messageHint} name="message" as="textarea" maxLength={3000} error={errors.message} />
       <FormError>{message}</FormError>
       <button className="button" disabled={sending}>Send message</button>
     </form>

@@ -8,6 +8,8 @@ import { formatPrice } from '../config'
 import { useShop } from '../Context/ShopContext'
 import { addToDemo } from '../demo'
 import { jumpToTop } from '../motion'
+import products from '../Data/products'
+import { clean, validateOrder } from '../shared/validate'
 import useForm from '../useForm'
 import usePageTitle from '../usePageTitle'
 import Cart from './Cart'
@@ -26,16 +28,20 @@ export const OrderLines = ({ items }) => (
 const SAMPLE = {
   name: 'Marigold Example',
   email: 'marigold@example.com',
-  phone: '00000 00000',
+  phone: '98765 43210',
   address: '7 Petal Street',
   city: 'Jaipur',
   pincode: '302001',
   note: 'Pink buttons, please.',
 }
 
+// Fills each field as typing would, so any error message clears itself.
 const fillSample = (event) => {
   const { elements } = event.currentTarget.form
-  for (const [name, value] of Object.entries(SAMPLE)) elements[name].value = value
+  for (const [name, value] of Object.entries(SAMPLE)) {
+    elements[name].value = value
+    elements[name].dispatchEvent(new Event('input', { bubbles: true }))
+  }
 }
 
 const OrderPlaced = ({ order, email }) => {
@@ -51,7 +57,7 @@ const OrderPlaced = ({ order, email }) => {
       </p>
       <OrderLines items={order.items} />
       <p className="summary-total"><span>Total before delivery</span> <span>{formatPrice(order.total)}</span></p>
-      <Link className="button" to="/demo/admin">See it in the admin panel</Link>{' '}
+      <Link className="button" to="/demo/admin?view=orders">See it in the admin panel</Link>{' '}
       <Link className="button button-plain" to="/shop">Keep shopping</Link>
     </div>
   )
@@ -60,13 +66,13 @@ const OrderPlaced = ({ order, email }) => {
 export const Checkout = () => {
   const { lines, total, user, clearCart } = useShop()
   const [placed, setPlaced] = useState(null)
-  const { errors, message, sending, onSubmit } = useForm(async ({ note, ...customer }) => {
-    const items = lines.map(({ id, size, quantity }) => ({ id, size, quantity }))
+  const items = lines.map(({ id, size, quantity }) => ({ id, size, quantity }))
+  const { errors, message, sending, form } = useForm(async ({ note, ...customer }) => {
     const { order } = await api('/orders', { customer, items, note })
     addToDemo('orders', { ...order, customer, note, status: 'new' })
     setPlaced({ order, email: customer.email })
     clearCart()
-  })
+  }, ({ note, ...customer }) => validateOrder({ customer, items, note }, products))
   usePageTitle('Check out')
 
   if (placed) return <OrderPlaced {...placed} />
@@ -75,19 +81,19 @@ export const Checkout = () => {
   return (
     <div className="page">
       <h1>Check out</h1>
-      <form className="cart" key={user?.id} onSubmit={onSubmit} noValidate>
+      <form className="cart" key={user?.id} {...form}>
         <div className="checkout-fields">
           <p className="wide checkout-sample">
             This is a demo, so please don’t use your real details.
             <button type="button" className="button button-plain" onClick={fillSample}>Fill in sample details</button>
           </p>
-          <Field label="Full name" name="name" autoComplete="name" defaultValue={user?.name} error={errors.name} className="wide" />
+          <Field label="Full name" name="name" autoComplete="name" defaultValue={user?.name} maxLength={80} clean={clean.name} error={errors.name} className="wide" />
           <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={user?.email} error={errors.email} />
-          <Field label="Phone" name="phone" type="tel" autoComplete="tel" error={errors.phone} />
-          <Field label="Street address" name="address" autoComplete="street-address" error={errors.address} className="wide" />
-          <Field label="City" name="city" autoComplete="address-level2" error={errors.city} />
-          <Field label="PIN code" name="pincode" inputMode="numeric" autoComplete="postal-code" error={errors.pincode} />
-          <Field label="Note for the maker (optional)" name="note" as="textarea" className="wide" />
+          <Field label="Phone" name="phone" type="tel" autoComplete="tel" maxLength={20} clean={clean.phone} error={errors.phone} />
+          <Field label="Street address" name="address" autoComplete="street-address" maxLength={300} error={errors.address} className="wide" />
+          <Field label="City" name="city" autoComplete="address-level2" maxLength={80} clean={clean.name} error={errors.city} />
+          <Field label="PIN code" name="pincode" inputMode="numeric" autoComplete="postal-code" clean={clean.pincode} error={errors.pincode} />
+          <Field label="Note for the maker (optional)" name="note" as="textarea" maxLength={1000} error={errors.note} className="wide" />
         </div>
         <aside className="summary">
           <OrderLines items={lines.map((line) => ({ ...line, name: line.product.name, price: line.product.price }))} />

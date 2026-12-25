@@ -4,6 +4,7 @@ import './ShopCategory.css'
 import ContactForm from '../Components/ContactForm/ContactForm'
 import { FlowerSquare } from '../Components/PixelFlower/PixelFlower'
 import Item from '../Components/Item/Item'
+import Select from '../Components/Select/Select'
 import products, { COLOURS } from '../Data/products'
 import usePageTitle from '../usePageTitle'
 
@@ -88,19 +89,24 @@ export const ShopCategory = ({ category }) => {
           <span>Search</span>
           <input type="search" value={query} onChange={(event) => setFilter('q', event.target.value)} />
         </label>
-        <label>
-          <span>Type</span>
-          <select value={type} onChange={(event) => setFilter('type', event.target.value)}>
-            <option value="">Everything</option>
-            {types.map((name) => <option key={name}>{name}</option>)}
-          </select>
-        </label>
-        <label>
-          <span>Sort by</span>
-          <select value={sort} onChange={(event) => setFilter('sort', event.target.value)}>
-            {Object.entries(SORTS).map(([value, [label]]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
+        <div>
+          <label htmlFor="filter-type"><span>Type</span></label>
+          <Select
+            id="filter-type"
+            value={type}
+            options={[['', 'Everything'], ...types.map((name) => [name, name])]}
+            onChange={(value) => setFilter('type', value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="filter-sort"><span>Sort by</span></label>
+          <Select
+            id="filter-sort"
+            value={sort in SORTS ? sort : 'featured'}
+            options={Object.entries(SORTS).map(([value, [label]]) => [value, label])}
+            onChange={(value) => setFilter('sort', value)}
+          />
+        </div>
         <div className="filter-colours" role="group" aria-label="Yarn colour">
           {colours.map((name) => (
             <button key={name} aria-pressed={colour === name} onClick={() => setFilter('colour', colour === name ? '' : name)}>

@@ -82,7 +82,8 @@ The project is linked to Vercel: pushing to `main` updates the live site. `verce
 
 - `frontend/src/Context/ShopContext.jsx` holds the cart (saved in the browser) and the signed-in user.
 - `frontend/src/api.js` and `useForm.js` are the only path from a form to the backend.
-- `backend/src/app.js` has the API routes, `validate.js` the input rules, `auth.js` passwords and sessions, `admin.js` the owner's side.
+- `backend/src/app.js` has the API routes, `auth.js` passwords and sessions, `admin.js` the owner's side.
+- `frontend/src/shared/validate.js` has the rules for every form. The browser runs it for quick answers, and the backend runs the same file again.
 - The browser sends only product ids, sizes and quantities. The backend looks up the prices.
 
 ## Motion
