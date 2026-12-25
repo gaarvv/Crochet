@@ -58,7 +58,7 @@ const Garden = ({ children }) => {
 const STEPS = [
   ['A customer checks out', 'The browser sends which pieces, sizes and quantities they chose. It doesn’t send prices.'],
   ['The server checks everything', 'It confirms each piece exists, looks up the real prices and works out the total itself.'],
-  ['The customer gets an order number', 'A real shop would save the order here. This demo doesn’t, so nobody’s details are kept.'],
+  ['The customer gets an order number', 'A real shop would save the order here. This demo sends the number back and keeps nothing from the order.'],
   ['The owner sees it', 'The order shows up in the admin panel, ready to confirm, ship or cancel.'],
 ]
 
