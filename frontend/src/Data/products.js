@@ -26,3 +26,8 @@ export const COLOURS = {
 };
 
 export default products;
+
+// A category's own pieces first, then those that mainly belong to another one.
+export const productsIn = (category) => products
+  .filter((product) => product.categories.includes(category))
+  .sort((a, b) => a.categories.indexOf(category) - b.categories.indexOf(category));

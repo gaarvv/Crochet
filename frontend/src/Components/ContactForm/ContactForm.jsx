@@ -8,7 +8,7 @@ import { TOPICS, clean, validateMessage } from '../../shared/validate'
 import useForm from '../../useForm'
 import Field, { FormError } from '../Field/Field'
 
-export const ContactForm = ({ topic = TOPICS[0], messageLabel = 'Message', messageHint }) => {
+export const ContactForm = ({ topic = TOPICS[0], messageHint }) => {
   const { user } = useShop()
   const [done, setDone] = useState(false)
   const { errors, message, sending, form } = useForm(async (fields) => {
@@ -32,7 +32,7 @@ export const ContactForm = ({ topic = TOPICS[0], messageLabel = 'Message', messa
       <Field label="Name" name="name" autoComplete="name" defaultValue={user?.name} maxLength={80} clean={clean.name} error={errors.name} />
       <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={user?.email} error={errors.email} />
       <Field label="What’s it about?" name="topic" options={TOPICS.map((option) => [option, option])} defaultValue={topic} />
-      <Field label={messageLabel} hint={messageHint} name="message" as="textarea" maxLength={3000} error={errors.message} />
+      <Field label="Message" hint={messageHint} name="message" as="textarea" maxLength={3000} error={errors.message} />
       <FormError>{message}</FormError>
       <button className="button" disabled={sending}>Send message</button>
     </form>

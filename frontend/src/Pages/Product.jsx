@@ -70,6 +70,11 @@ const ProductDetails = ({ product }) => {
           <p className="product-custom">
             Want another colour, or a fit made to your measurements? <Link className="text-link" to="/contact">Ask us</Link>.
           </p>
+          {product.photoSource && (
+            <p className="product-credit">
+              This is a <a href={product.photoSource} target="_blank" rel="noreferrer">stock photo from Pexels</a>, used as an example for this demo.
+            </p>
+          )}
         </form>
       </div>
 

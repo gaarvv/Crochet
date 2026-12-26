@@ -97,3 +97,8 @@
     padding: 28px var(--gutter) 0;
   }
 }
+.product-credit {
+  margin-top: 14px;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}

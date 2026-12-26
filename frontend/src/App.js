@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import DemoBar from './Components/DemoBar/DemoBar';
 import Footer from './Components/Footer/Footer';
+import ShopHelper from './Components/ShopHelper/ShopHelper';
 import Navbar from './Components/Navbar/Navbar';
 import { jumpToTop, useSmoothScroll } from './motion';
 import { ShopProvider } from './Context/ShopContext';
@@ -36,6 +37,7 @@ const ShopLayout = () => (
     <Navbar />
     <Main />
     <Footer />
+    <ShopHelper />
   </>
 );
 

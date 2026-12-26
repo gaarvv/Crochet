@@ -8,9 +8,9 @@ const photos = (...ids) => ids.map((id) => findProduct(id).image)
 
 const ITEMS = [
   { text: 'Women', link: '/womens', images: photos(8, 46, 5, 12) },
-  { text: 'Men', link: '/mens', images: photos(17, 22, 9, 1) },
-  { text: 'Kids', link: '/kids', marquee: 'Ask for a small one' },
-  { text: 'Toys', link: '/toys', marquee: 'Tell us the animal' },
+  { text: 'Men', link: '/mens', images: photos(17, 50, 22, 52) },
+  { text: 'Kids', link: '/kids', images: photos(57, 58, 60, 59) },
+  { text: 'Toys', link: '/toys', images: photos(66, 73, 62, 67) },
 ]
 
 export const CategoryMenu = () => {

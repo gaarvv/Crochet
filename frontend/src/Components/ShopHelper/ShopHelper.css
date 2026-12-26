@@ -1,0 +1,210 @@
+.helper-toggle {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 8px 18px 10px 14px;
+  border: 0;
+  background: var(--butter);
+  box-shadow:
+    -4px 0 var(--butter), 4px 0 var(--butter), 0 -4px var(--butter), 0 4px var(--accent),
+    0 10px 24px rgb(75 18 56 / 0.28);
+  font-family: var(--display);
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+.helper-toggle:hover {
+  background: #fff;
+}
+.helper-toggle svg {
+  width: 27px;
+}
+.helper-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 92px;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  width: 372px;
+  height: min(560px, 100dvh - 112px);
+  border: 2px solid var(--accent);
+  background: var(--paper);
+  box-shadow: 8px 8px 0 rgb(75 18 56 / 0.16);
+}
+.helper-panel[hidden] {
+  display: none;
+}
+.helper-panel:focus {
+  outline: none;
+}
+.helper-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px 12px 14px;
+  background: var(--accent);
+  color: #fff;
+}
+.helper-head > svg {
+  flex: none;
+  width: 36px;
+}
+.helper-head div {
+  flex: 1;
+}
+.helper-head h2 {
+  font-size: 1.375rem;
+}
+.helper-head p {
+  margin-top: 3px;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+.helper-head button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.helper-head button:hover {
+  background: var(--accent-deep);
+}
+.helper-head button:focus-visible {
+  outline-color: var(--butter);
+  outline-offset: -3px;
+}
+.helper-head button svg {
+  width: 21px;
+}
+.helper-log {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+}
+.helper-log > div + div {
+  margin-top: 18px;
+}
+.helper-question {
+  width: fit-content;
+  max-width: 85%;
+  margin: 0 0 10px auto;
+  padding: 8px 14px 9px;
+  background: var(--accent);
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.helper-reply {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.helper-reply > p {
+  max-width: 94%;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  background: #fff;
+}
+.helper-product {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 94%;
+  border: 2px solid var(--line);
+  background: #fff;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.helper-product:hover {
+  border-color: var(--accent);
+}
+.helper-product img {
+  width: 48px;
+  height: 56px;
+  object-fit: cover;
+}
+.helper-product b {
+  display: block;
+  font-weight: 400;
+}
+.helper-link {
+  padding: 6px 2px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.helper-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.helper-choices button {
+  min-height: 44px;
+  padding: 7px 14px;
+  border: 2px solid var(--edge);
+  background: #fff;
+  color: var(--accent);
+  font-weight: 600;
+  text-align: left;
+}
+.helper-choices button:hover {
+  background: var(--blush);
+}
+.helper-panel form {
+  display: flex;
+  border-top: 2px solid var(--line);
+  background: #fff;
+}
+.helper-panel input {
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+}
+.helper-panel input:focus-visible {
+  outline-offset: -3px;
+}
+.helper-panel form button {
+  padding: 0 22px 3px;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+.helper-panel form button:hover {
+  background: var(--accent-deep);
+}
+.helper-panel form button:focus-visible {
+  outline-color: var(--butter);
+  outline-offset: -5px;
+}
+@media (max-width: 700px) {
+  .helper-toggle {
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    min-height: 48px;
+  }
+  .helper-panel {
+    right: 8px;
+    bottom: 80px;
+    left: 8px;
+    width: auto;
+    height: min(560px, 100dvh - 96px);
+  }
+}

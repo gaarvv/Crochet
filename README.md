@@ -74,7 +74,8 @@ The project is linked to Vercel: pushing to `main` updates the live site. `verce
 
 - **Products and prices:** `frontend/src/Data/catalog.json`, with photos in `frontend/src/Components/Assets`. The backend prices orders from the same file, so rebuild the frontend and restart the backend after editing it.
 - **Hide a product:** add `"hidden": true` to it in `catalog.json`. It leaves the shop and can't be ordered. Products 15, 30, 36, 41, 44, 48 and 49 are hidden until they have sharper photos.
-- **Kids and Toys:** these show a request form until a product lists `"kids"` or `"toys"` in its `categories`.
+- **Stock photos:** products 50 to 73 use free photos from Pexels. Their `photoSource` in `catalog.json` links to the original, and the product page says it's a stock photo. Remove that line when you add your own photo.
+- **Shop helper:** the chat's answers are in `frontend/src/Components/ShopHelper/answers.js`. It works from rules and the catalogue, with no AI service, and nothing a visitor types is sent anywhere.
 - **Social links and currency:** `frontend/src/config.js`.
 - **Colours and type:** the variables at the top of `frontend/src/index.css`.
 

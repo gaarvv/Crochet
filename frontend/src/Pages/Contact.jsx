@@ -1,10 +1,13 @@
 import React from 'react'
+import { useSearchParams } from 'react-router-dom'
 import './ShopCategory.css'
 import ContactForm from '../Components/ContactForm/ContactForm'
+import { TOPICS } from '../shared/validate'
 import usePageTitle from '../usePageTitle'
 
 export const Contact = () => {
   usePageTitle('Contact and custom orders')
+  const topic = useSearchParams()[0].get('topic')
 
   return (
     <div className="request page">
@@ -15,7 +18,7 @@ export const Contact = () => {
           reply with whether we can make it and what it would cost. Questions about an order go here too.
         </p>
       </div>
-      <ContactForm messageHint="For custom clothing, include your measurements and the colours you want." />
+      <ContactForm key={topic} topic={TOPICS.includes(topic) ? topic : undefined} messageHint="For clothing, include the measurements and colours you want. For a toy, say which animal and how big." />
     </div>
   )
 }

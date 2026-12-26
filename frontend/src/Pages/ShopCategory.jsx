@@ -1,25 +1,24 @@
 import React from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import './ShopCategory.css'
-import ContactForm from '../Components/ContactForm/ContactForm'
 import { FlowerSquare } from '../Components/PixelFlower/PixelFlower'
 import Item from '../Components/Item/Item'
 import Select from '../Components/Select/Select'
-import products, { COLOURS } from '../Data/products'
+import products, { COLOURS, productsIn } from '../Data/products'
 import usePageTitle from '../usePageTitle'
 
 const CATEGORIES = {
   womens: { title: 'Women' },
-  mens: { title: 'Men', intro: 'Boxy, oversized pieces that fit anyone.' },
+  mens: { title: 'Men', intro: 'Boxy, oversized pieces that fit anyone, and things to carry them in.' },
   kids: {
     title: 'Kids',
-    intro: 'There’s nothing in kids’ sizes yet, but you can ask for it. Tell us what you’d like and we’ll reply with whether we can make it and what it would cost.',
-    hint: 'What you’d like, the child’s size, and colours.',
+    intro: 'Blankets for small beds, a mobile and a backpack full of daisies.',
+    ask: ['Want clothes in a child’s size?', 'Ask us to make them', '/contact?topic=Kids'],
   },
   toys: {
     title: 'Toys',
-    intro: 'There are no toys to buy yet, but you can ask for one. Tell us what you’d like and we’ll reply with whether we can make it and what it would cost.',
-    hint: 'The animal or character, roughly how big, and colours.',
+    intro: 'Stitched, stuffed and dressed for the day.',
+    ask: ['Can’t see your favourite animal?', 'Ask us to make it', '/contact?topic=Toys'],
   },
 }
 const ALL = { title: 'All pieces' }
@@ -29,21 +28,6 @@ const SORTS = {
   low: ['Price, low to high', (a, b) => a.price - b.price],
   high: ['Price, high to low', (a, b) => b.price - a.price],
 }
-
-// A category with no products yet becomes a request page. Add products with
-// that category to catalog.json and the normal grid takes over.
-const RequestPage = ({ title, intro, hint }) => (
-  <div className="request page">
-    <div>
-      <h1>{title}</h1>
-      <p className="lead">{intro}</p>
-      <div className="request-squares">
-        {['yellow', 'blue', 'pink'].map((name) => <FlowerSquare key={name} shades={COLOURS[name]} animate />)}
-      </div>
-    </div>
-    <ContactForm topic={title} messageLabel="What should we make?" messageHint={hint} />
-  </div>
-)
 
 export const ShopCategory = ({ category }) => {
   const details = CATEGORIES[category] ?? ALL
@@ -63,8 +47,7 @@ export const ShopCategory = ({ category }) => {
     return next
   }, { replace: true })
 
-  const inCategory = category ? products.filter((product) => product.categories.includes(category)) : products
-  if (inCategory.length === 0) return <RequestPage {...details} />
+  const inCategory = category ? productsIn(category) : products
 
   const types = [...new Set(inCategory.map((product) => product.type))].sort()
   const colours = Object.keys(COLOURS).filter((name) => inCategory.some((product) => product.colours.includes(name)))
@@ -82,7 +65,12 @@ export const ShopCategory = ({ category }) => {
   return (
     <div className="page">
       <h1>{details.title}</h1>
-      {details.intro && <p className="lead category-intro">{details.intro}</p>}
+      {details.intro && (
+        <p className="lead category-intro">
+          {details.intro}
+          {details.ask && <> {details.ask[0]} <Link className="text-link" to={details.ask[2]}>{details.ask[1]}</Link>.</>}
+        </p>
+      )}
 
       <div className="filters">
         <label className="filter-search">

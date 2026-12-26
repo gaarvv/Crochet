@@ -89,13 +89,6 @@
 .request .lead {
   margin-top: 20px;
 }
-.request-squares {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  max-width: 420px;
-  margin-top: 40px;
-}
 @media (max-width: 820px) {
   .request {
     grid-template-columns: minmax(0, 1fr);

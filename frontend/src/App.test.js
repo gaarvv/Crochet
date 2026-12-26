@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
+import { answer } from './Components/ShopHelper/answers';
 import products from './Data/products';
 
 const respond = (status, body) => ({ ok: status < 400, status, json: async () => body });
@@ -50,10 +51,44 @@ test('category pages show their pieces and filters narrow them', async () => {
   expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(all);
 });
 
-test('a category with no pieces offers a request form', async () => {
+test('men, kids and toys have pieces, and toys can be asked for', async () => {
+  for (const category of ['mens', 'kids', 'toys']) {
+    expect(products.filter((product) => product.categories.includes(category)).length).toBeGreaterThan(3);
+  }
   await open('/toys');
+  expect(screen.getByText('Blue Elephant')).toBeInTheDocument();
+  userEvent.click(screen.getByRole('link', { name: 'Ask us to make it' }));
   expect(screen.getByRole('combobox')).toHaveTextContent('Toys');
-  expect(screen.getByRole('button', { name: 'Send message' })).toBeInTheDocument();
+});
+
+test('the shop helper answers questions and finds pieces', async () => {
+  const shop = { count: 2, user: null };
+  const names = (question) => answer(question, shop).products?.map((product) => product.name);
+  const cards = answer('Green cardigans under ₹2,000', shop).products;
+  expect(cards.length).toBeGreaterThan(0);
+  for (const { type, colours, price } of cards) {
+    expect(type).toBe('Cardigans');
+    expect(colours).toContain('green');
+    expect(price).toBeLessThanOrEqual(2000);
+  }
+  expect(names('do you have an elephant?')).toEqual(['Blue Elephant']);
+  expect(names('a bag for my daughter')).toEqual(['Daisy Backpack']);
+  for (const { categories } of answer('something for men', shop).products) expect(categories).toContain('mens');
+  expect(answer('how much is delivery', shop).text).toMatch(/isn’t included/);
+  expect(answer('can I pay by card?', shop).text).toMatch(/no payment step/);
+  expect(answer('what is in my cart', shop).text).toMatch(/has 2 pieces/);
+  expect(answer('what sizes do you have', shop).text).toMatch(/XS to XL/);
+  expect(answer('what colours do you have', shop).text).toMatch(/shop by green, blue/);
+  expect(answer('qwerty zxcv', shop).links).toEqual([['Send us a message', '/contact']]);
+
+  await open('/demo');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  userEvent.click(screen.getByRole('button', { name: 'Need help?' }));
+  const chat = within(screen.getByRole('dialog', { name: 'Shop helper' }));
+  userEvent.type(chat.getByLabelText('Your question'), 'show me a dinosaur{enter}');
+  userEvent.click(chat.getByRole('link', { name: /Baby Dinosaur/ }));
+  expect(screen.getByRole('heading', { level: 1, name: 'Baby Dinosaur' })).toBeInTheDocument();
+  expect(requests).toHaveLength(0);
 });
 
 test('adding to the cart needs a size, and quantity changes the total', async () => {
