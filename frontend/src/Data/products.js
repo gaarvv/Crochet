@@ -28,6 +28,9 @@ export const COLOURS = {
 export default products;
 
 // A category's own pieces first, then those that mainly belong to another one.
+// Men has more bags and scarves than clothes, so there the clothes lead.
 export const productsIn = (category) => products
   .filter((product) => product.categories.includes(category))
-  .sort((a, b) => a.categories.indexOf(category) - b.categories.indexOf(category));
+  .sort((a, b) =>
+    (category === 'mens' && (a.type === 'Accessories') - (b.type === 'Accessories')) ||
+    a.categories.indexOf(category) - b.categories.indexOf(category));

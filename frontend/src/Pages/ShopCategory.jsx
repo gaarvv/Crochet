@@ -9,11 +9,11 @@ import usePageTitle from '../usePageTitle'
 
 const CATEGORIES = {
   womens: { title: 'Women' },
-  mens: { title: 'Men', intro: 'Boxy, oversized pieces that fit anyone, and things to carry them in.' },
+  mens: { title: 'Men', intro: 'Boxy jumpers, jackets and shirts that fit anyone, with scarves and bags.' },
   kids: {
     title: 'Kids',
-    intro: 'Blankets for small beds, a mobile and a backpack full of daisies.',
-    ask: ['Want clothes in a child’s size?', 'Ask us to make them', '/contact?topic=Kids'],
+    intro: 'A party dress, booties and a beret, with blankets for small beds.',
+    ask: ['Want something else in a small size?', 'Ask us to make it', '/contact?topic=Kids'],
   },
   toys: {
     title: 'Toys',

@@ -55,6 +55,10 @@ test('men, kids and toys have pieces, and toys can be asked for', async () => {
   for (const category of ['mens', 'kids', 'toys']) {
     expect(products.filter((product) => product.categories.includes(category)).length).toBeGreaterThan(3);
   }
+  for (const [category, types] of [['mens', ['Cardigans', 'Jumpers', 'Tops', 'Vests']], ['kids', ['Dresses', 'Booties']]]) {
+    const sold = products.filter((product) => product.categories.includes(category)).map((product) => product.type);
+    expect(sold).toEqual(expect.arrayContaining(types));
+  }
   await open('/toys');
   expect(screen.getByText('Blue Elephant')).toBeInTheDocument();
   userEvent.click(screen.getByRole('link', { name: 'Ask us to make it' }));
@@ -72,6 +76,9 @@ test('the shop helper answers questions and finds pieces', async () => {
     expect(price).toBeLessThanOrEqual(2000);
   }
   expect(names('do you have an elephant?')).toEqual(['Blue Elephant']);
+  expect(answer('mens shirt', shop).products.every(({ categories }) => categories.includes('mens'))).toBe(true);
+  expect(answer('what sizes for kids', shop).text).toMatch(/go by age/);
+  expect(names('a dress for my niece')).toEqual(['Mustard Party Dress']);
   expect(names('a bag for my daughter')).toEqual(['Daisy Backpack']);
   for (const { categories } of answer('something for men', shop).products) expect(categories).toContain('mens');
   expect(answer('how much is delivery', shop).text).toMatch(/isn’t included/);

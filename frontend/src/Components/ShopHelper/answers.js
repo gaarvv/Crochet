@@ -12,8 +12,8 @@ const say = (text, ...links) => ({ text, links })
 const CATEGORIES = [
   ['kids', 'Kids', /\b(kids?|child(ren)?|baby|babies|toddlers?|nursery|newborn|son|daughter|niece|nephew)\b/],
   ['toys', 'Toys', /\b(toys?|teddy|teddies|amigurumi|plush(ie)?s?|stuffed|dolls?)\b/],
-  ['womens', 'Women', /\b(wom[ae]n|ladies|lady|her|girlfriend|wife|sister|mum|mom|mother)\b/],
-  ['mens', 'Men', /\b(m[ae]n|male|guys?|him|boyfriend|husband|brother|dad|father)\b/],
+  ['womens', 'Women', /\b(wom[ae]ns?|ladies|lady|her|girlfriend|wife|sister|mum|mom|mother)\b/],
+  ['mens', 'Men', /\b(m[ae]ns?|male|guys?|him|boyfriend|husband|brother|dad|father)\b/],
 ]
 
 const TYPES = [
@@ -22,6 +22,8 @@ const TYPES = [
   ['Tops', /\b(tops?|tees?|t ?shirts?|shirts?|blouses?|halters?)\b/],
   ['Vests', /\b(vests?|waistcoats?)\b/],
   ['Sets', /\b(sets?|co ?ords?)\b/],
+  ['Dresses', /\b(dress(es)?|frocks?)\b/],
+  ['Booties', /\b(booties?|bootees?|shoes?|slippers?|slip ons?)\b/],
   ['Blankets', /\b(blankets?|throws?)\b/],
   ['Accessories', /\baccessor(y|ies)\b/],
 ]
@@ -41,7 +43,7 @@ const COLOUR_WORDS = {
 // Things people ask for by another name than the one on the label.
 const OTHER_NAMES = [
   [/\bbags?\b|\bhandbags?\b|\brucksacks?\b/, /backpack|tote|clutch/i],
-  [/\bhats?\b|\bcaps?\b/, /beanie/i],
+  [/\bhats?\b|\bcaps?\b/, /beanie|beret/i],
   [/\banimals?\b/, /tiger|bear|bunny|mouse|cat|elephant|dinosaur|jellyfish/i],
   [/\brabbits?\b/, /bunny/i],
   [/\bflowers?\b|\bfloral\b/, /daisy|sunflower|marigold|garden|flower/i],
@@ -113,6 +115,8 @@ const FIND_HELP = {
   choices: ['Something for men', 'Something for kids', 'Show me toys', 'Cardigans under 2000'],
 }
 
+const SIZES = say('Clothes come in XS to XL, and children’s clothes go by age, from newborn to 6 years. Most accessories, blankets and toys are one size. There’s no size chart yet, so if you’re between sizes, ask for a fit made to your measurements.', ['Ask about a fit', '/contact'])
+
 // Checked in order. `weak` ones give way when the question also names a product.
 const ANSWERS = [
   [/\b(are you|r u|is this) (a |an )?(real |ro)?(bot|robot|human|person|ai)\b|\b(your name|who are you)\b/, () => say('I’m an automated helper, not a person. I know the shop’s pieces and how it works. For anything else, use the contact form.', CONTACT)],
@@ -129,10 +133,11 @@ const ANSWERS = [
   [/\b(gift ?wrap(ping)?|wrap(ped)?)\b/, () => say('You can ask for gift wrapping in the “Note for the maker” box at checkout.')],
   [/\b(password|log ?in|sign ?(up|in)|register|account)\b/, ({ user }) => (user ? say('You’re logged in. Your account page is here.', ['Your account', '/account']) : say('You don’t need an account to order. If you’d like one, you can sign up here.', ['Log in or sign up', '/login']))],
   [/\b(cart|basket|check ?out)\b|\bhow\b.*\b(order|buy|purchase|work)\b|\bplace an order\b|^(order|buy)$/, ({ count }) => say(`Open a piece, choose a size and press “Add to cart”. Then check out from your cart. You can order up to 10 of each. ${count ? `Your cart has ${count} ${count === 1 ? 'piece' : 'pieces'} in it now.` : 'Your cart is empty at the moment.'}`, count ? ['Go to cart', '/cart'] : ['Shop all pieces', '/shop'])],
-  [/\b(sizes?|sizing|size guide|fits?|fitting|xs|xl)\b/, () => say('Clothes come in XS to XL. Accessories, blankets and toys are one size. There’s no size chart yet, so if you’re between sizes, ask for a fit made to your measurements.', ['Ask about a fit', '/contact']), true],
+  [/\b(sizes|sizing|size (guide|chart))\b/, () => SIZES],
+  [/\b(size|fits?|fitting|xs|xl)\b/, () => SIZES, true],
   [/\b(demo|real|fake|who made|owner|admin)\b/, () => say('This is a demo shop, so nothing is sold or shipped. You can shop as a customer, then see the same order as the shop’s owner.', ['Open the owner’s side', '/demo/admin'], ['About this project', '/'])],
   [/\bcolou?rs\b/, () => say(`You can shop by ${Object.keys(COLOURS).filter((name) => name !== 'multi').join(', ')} or multicoloured. Name one and I’ll look, or ask for a piece in your own colour.`, ['Ask for a colour', '/contact']), true],
-  [/\bwhat\b.*\b(sell|have|make)\b/, () => say('Crochet pieces: cardigans, jumpers, tops, vests, bags, scarves, blankets and toys.', ['Shop all pieces', '/shop'], ['See toys', '/toys']), true],
+  [/\bwhat\b.*\b(sell|have|make)\b/, () => say('Crochet pieces: cardigans, jumpers, tops, vests, bags, scarves, children’s clothes, blankets and toys.', ['Shop all pieces', '/shop'], ['See toys', '/toys']), true],
   [/\b(find something|recommend|suggest|looking for|ideas?|gifts?|presents?|browse|show me)\b/, () => FIND_HELP, true],
   [/^(hi|hii+|hey+|hello+|namaste|good (morning|afternoon|evening))\b/, () => ({ ...say('Hello! What can I help you with?'), choices: QUICK_QUESTIONS }), true],
   [/\b(thanks?|thank you|thx|great|perfect|ok(ay)?|cool)\b/, () => say('You’re welcome. Ask me anything else about the shop.'), true],

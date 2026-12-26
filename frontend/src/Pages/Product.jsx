@@ -72,7 +72,8 @@ const ProductDetails = ({ product }) => {
           </p>
           {product.photoSource && (
             <p className="product-credit">
-              This is a <a href={product.photoSource} target="_blank" rel="noreferrer">stock photo from Pexels</a>, used as an example for this demo.
+              This is a <a href={product.photoSource} target="_blank" rel="noreferrer">stock photo{product.photoCredit ? '' : ' from Pexels'}</a>, used as an example for this demo.
+              {product.photoCredit && ` ${product.photoCredit}`}
             </p>
           )}
         </form>
