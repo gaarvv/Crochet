@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import DemoBar from './Components/DemoBar/DemoBar';
 import Footer from './Components/Footer/Footer';
 import ShopHelper from './Components/ShopHelper/ShopHelper';
@@ -73,6 +74,7 @@ function App() {
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
+        <Analytics />
       </BrowserRouter>
     </ShopProvider>
   );
